@@ -1,0 +1,115 @@
+# 4-Stroke Single-Cylinder Motorcycle Engine — Moving Mechanical Parts
+# Each named part is centered at its OWN kinematic pivot (0, 0, 0) in Sculta!
+# Axis convention: Sculta Y = rotation axis (Three Z); Sculta Z = cylinder vertical axis (Three Y).
+# Exported with --scene so Three.js extracts each part by name and animates exact 4-stroke kinematics.
+
+R_CRANK = 0.72
+L_ROD = 2.25
+R_BORE = 0.88
+
+# ---------- 1. Crankshaft (pivot at main journal center (0,0,0); crankpin at (0, 0, +R_CRANK)) ----------
+# Two heavy machined counterweights flanking the connecting rod big-end, plus main journal + crankpin
+_cw_disk = cyl(0.95, 0.24, segs=44, axis=y, at=(0, 0, 0))
+_cw_trim = box(2.4, 0.50, 0.86, at=(0, 0, 0.74))
+_cw_lobe = cyl(0.42, 0.24, segs=32, axis=y, at=(0, 0, R_CRANK))
+_cw_neck = box(0.68, 0.24, 0.80, at=(0, 0, 0.35))
+_web_shape = union([_cw_disk | cut(_cw_trim), _cw_lobe, _cw_neck])
+
+_web_front = _web_shape | move(0, -0.28, 0)
+_web_back = _web_shape | move(0, 0.28, 0)
+_main_shaft = cyl(0.24, 1.55, segs=28, axis=y, at=(0, 0.15, 0))
+_crank_pin = cyl(0.22, 0.62, segs=28, axis=y, at=(0, 0, R_CRANK))
+# Oil passage drilled hole accent on crankpin
+crankshaft = union([_web_front, _web_back, _main_shaft, _crank_pin])
+  | mat("forged_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.22)
+
+# ---------- 2. Connecting Rod (big-end center at (0,0,0), small-end wrist pin at (0, 0, L_ROD)) ----------
+_big_end = cyl(0.36, 0.28, segs=32, axis=y, at=(0, 0, 0))
+_small_end = cyl(0.22, 0.28, segs=28, axis=y, at=(0, 0, L_ROD))
+_beam_outer = box(0.28, 0.22, L_ROD - 0.18, at=(0, 0, L_ROD / 2))
+_beam_recess_f = box(0.14, 0.10, L_ROD - 0.82, at=(0, -0.10, L_ROD / 2))
+_beam_recess_b = box(0.14, 0.10, L_ROD - 0.82, at=(0, 0.10, L_ROD / 2))
+_big_bore = cyl(0.23, 0.50, segs=28, axis=y, at=(0, 0, 0))
+_small_bore = cyl(0.13, 0.50, segs=24, axis=y, at=(0, 0, L_ROD))
+
+conrod = union([_big_end, _small_end, _beam_outer])
+  | cut(union([_beam_recess_f, _beam_recess_b, _big_bore, _small_bore]))
+  | mat("machined_steel", color=(0.84, 0.86, 0.90), metallic=0.96, roughness=0.18)
+
+# ---------- 3. Piston (wrist pin axis at (0,0,0), crown top at z = +0.52, skirt bottom at z = -0.36) ----------
+_p_r = R_BORE - 0.03
+_p_body = cyl(_p_r, 0.88, segs=44, at=(0, 0, 0.08))
+# 3 crisp piston ring grooves (compression 1, compression 2, oil control ring)
+_g1 = pipe(_p_r + 0.05, _p_r - 0.07, 0.048, segs=44) | move(0, 0, 0.39)
+_g2 = pipe(_p_r + 0.05, _p_r - 0.07, 0.048, segs=44) | move(0, 0, 0.29)
+_g3 = pipe(_p_r + 0.05, _p_r - 0.07, 0.068, segs=44) | move(0, 0, 0.17)
+# Hollow underside skirt cavity + wrist pin bore
+_p_cavity = cyl(_p_r - 0.15, 0.62, segs=36, at=(0, 0, -0.12))
+_p_pin_bore = cyl(0.14, 2.0, segs=24, axis=y, at=(0, 0, 0))
+# Slight domed piston crown relief
+_p_bowl = cyl(0.46, 0.10, segs=32, at=(0, 0, 0.51))
+
+piston = _p_body
+  | cut(union([_g1, _g2, _g3, _p_cavity, _p_pin_bore, _p_bowl]))
+  | mat("piston_alu", color=(0.88, 0.90, 0.93), metallic=0.92, roughness=0.20)
+
+# Piston rings (separate dark/chrome rings sitting inside the grooves)
+_r1 = pipe(_p_r + 0.005, _p_r - 0.06, 0.036, segs=44) | move(0, 0, 0.39)
+_r2 = pipe(_p_r + 0.005, _p_r - 0.06, 0.036, segs=44) | move(0, 0, 0.29)
+_r3 = pipe(_p_r + 0.005, _p_r - 0.06, 0.052, segs=44) | move(0, 0, 0.17)
+piston_rings = union([_r1, _r2, _r3])
+  | mat("chrome", color=(0.92, 0.94, 0.96), metallic=1.0, roughness=0.10)
+
+# Wrist pin
+wrist_pin = cyl(0.125, 1.38, segs=24, axis=y, at=(0, 0, 0))
+  | mat("chrome", color=(0.92, 0.94, 0.96), metallic=1.0, roughness=0.10)
+
+# ---------- 4. Oil Pump Involute Gear (m=0.055, z=10 -> pitch radius = 0.275, center distance = 0.55) ----------
+pump_gear = gear(10, module=0.055, h=0.34, bore=0.10)
+  | rot(90, 0, 0)
+  | mat("brass", color=(0.86, 0.68, 0.28), metallic=0.92, roughness=0.22)
+
+# ---------- 5. Overhead Camshaft + Cam Lobe + Cam Sprocket (pivot at (0,0,0), axis = Y) ----------
+_cam_shaft = cyl(0.14, 1.15, segs=28, axis=y, at=(0, 0.12, 0))
+_cam_base = cyl(0.24, 0.24, segs=32, axis=y, at=(0, -0.02, 0))
+_cam_nose = cyl(0.14, 0.24, segs=24, axis=y, at=(0, -0.02, -0.24))
+_cam_bridge = box(0.32, 0.24, 0.26, at=(0, -0.02, -0.12))
+_cam_gear = gear(20, module=0.042, h=0.14, bore=0.12) | rot(90, 0, 0) | move(0, 0.45, 0)
+camshaft = union([_cam_shaft, _cam_base, _cam_nose, _cam_bridge, _cam_gear])
+  | mat("forged_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.22)
+
+# ---------- 6. Poppet Valve (seat/head at z=0, stem rises to z=+0.86) ----------
+_v_head = cone(0.27, 0.08, 0.14, segs=28, at=(0, 0, 0.07))
+_v_face = cyl(0.27, 0.04, segs=28, at=(0, 0, -0.01))
+_v_stem = cyl(0.052, 0.86, segs=18, at=(0, 0, 0.48))
+_v_retainer = cyl(0.16, 0.06, segs=24, at=(0, 0, 0.86))
+valve = union([_v_head, _v_face, _v_stem, _v_retainer])
+  | mat("chrome", color=(0.92, 0.94, 0.96), metallic=1.0, roughness=0.12)
+
+# Valve spring (5 crisp spring coils stacked from z=0.22 to z=0.80)
+valve_spring = [torus(0.15, 0.028, segs=24, rings=10, at=(0, 0, 0.26 + 0.12 * i)) for i in range(5)]
+  | mat("spring_steel", color=(0.35, 0.38, 0.44), metallic=0.92, roughness=0.28)
+
+# ---------- 7. Motorcycle Wet Clutch Basket + Friction Plates + Transmission Gears ----------
+# Primary drive gear on crankshaft (z=16, m=0.062 -> pitch r = 0.496)
+gear_primary = gear(16, module=0.062, h=0.20, bore=0.22)
+  | rot(90, 0, 0)
+  | mat("forged_steel", color=(0.76, 0.79, 0.84), metallic=0.95, roughness=0.22)
+
+# Wet clutch basket + outer ring gear (z=28, m=0.062 -> pitch r = 0.868, cd from crank = 1.364)
+_cl_gear = gear(28, module=0.062, h=0.20, bore=0.25) | rot(90, 0, 0) | move(0, 0.22, 0)
+_cl_back = cyl(0.76, 0.10, segs=36, axis=y, at=(0, 0.08, 0))
+_cl_fingers = [box(0.18, 0.46, 0.14, at=(0.70, -0.15, 0)) | rot(0, 360 * i / 8, 0) for i in range(8)]
+_cl_hub = cyl(0.32, 0.56, segs=28, axis=y, at=(0, -0.12, 0))
+_cl_plates = [cyl(0.62, 0.038, segs=32, axis=y, at=(0, -0.02 - 0.095 * i, 0)) for i in range(4)]
+clutch_basket = union([_cl_gear, _cl_back, _cl_hub] + _cl_fingers + _cl_plates)
+  | mat("clutch_steel", color=(0.70, 0.73, 0.78), metallic=0.90, roughness=0.26)
+
+# Transmission gearbox spur gears (meshing pair on right side!)
+gear_trans_a = gear(14, module=0.056, h=0.26, bore=0.14)
+  | rot(90, 0, 0)
+  | mat("machined_steel", color=(0.84, 0.86, 0.90), metallic=0.96, roughness=0.18)
+
+gear_trans_b = gear(22, module=0.056, h=0.26, bore=0.16)
+  | rot(90, 0, 0)
+  | mat("forged_steel", color=(0.72, 0.76, 0.82), metallic=0.94, roughness=0.22)

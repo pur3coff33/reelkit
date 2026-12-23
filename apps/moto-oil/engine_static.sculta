@@ -1,0 +1,172 @@
+# 4-Stroke Single-Cylinder Motorcycle Engine — Static Cutaway Assembly
+# Units: 1 unit ≈ 50 mm. Z = up (cylinder axis), -Y = front cutaway facing viewer, +X = gearbox/clutch side, -X = oil pump/filter side.
+# Crankshaft center is at (0, 0, 0). All cutting solids overshoot to avoid coplanar faces.
+
+# ---------- shared parameters ----------
+R_BORE = 0.88
+R_LINER = 1.00
+R_BARREL = 1.18
+CUT_Y = -0.18
+
+# Front cutaway cutter: slices off y < CUT_Y cleanly
+_front_cut = box(12.0, 4.0, 12.0, at=(0.5, CUT_Y - 2.0, 2.0))
+# Deeper front cutaway for the lower crankcase/pump/clutch face
+_lower_cut = box(12.0, 4.0, 6.0, at=(0.5, CUT_Y - 1.92, -0.5))
+
+# ---------- 1. Crankcase + Gearbox Housing (cast aluminum cutaway) ----------
+_crank_outer = cyl(1.52, 2.20, segs=48, axis=y, at=(0, 0.45, 0))
+_gear_outer_1 = cyl(1.22, 2.10, segs=44, axis=y, at=(1.68, 0.45, 0.10))
+_gear_outer_2 = cyl(0.95, 2.10, segs=40, axis=y, at=(2.48, 0.45, -0.45))
+_pump_pocket_outer = union([cyl(0.58, 1.90, segs=36, axis=y, at=(-1.42, 0.35, -0.08)), cyl(0.58, 1.90, segs=36, axis=y, at=(-1.42, 0.35, -0.63)), box(1.12, 1.90, 0.65, at=(-1.42, 0.35, -0.35))])
+_bridge_cg = box(2.6, 2.10, 2.25, at=(1.15, 0.45, -0.10))
+_bridge_cp = box(1.7, 1.85, 1.55, at=(-0.72, 0.35, -0.25))
+_neck = cyl(1.28, 0.90, segs=40, at=(0, 0.05, 1.05))
+
+_crank_cavity = cyl(1.26, 1.65, segs=44, axis=y, at=(0, 0.12, 0))
+_gear_cavity_1 = cyl(0.98, 1.55, segs=40, axis=y, at=(1.68, 0.12, 0.10))
+_gear_cavity_2 = cyl(0.76, 1.55, segs=36, axis=y, at=(2.48, 0.12, -0.45))
+_pump_cavity = union([cyl(0.40, 1.35, segs=36, axis=y, at=(-1.42, 0.10, -0.08)), cyl(0.40, 1.35, segs=36, axis=y, at=(-1.42, 0.10, -0.63)), box(0.64, 1.35, 0.56, at=(-1.42, 0.10, -0.35))])
+_cavity_link = box(2.4, 1.45, 1.40, at=(1.10, 0.12, -0.10))
+_bore_through = cyl(R_BORE + 0.04, 3.2, segs=44, at=(0, 0, 1.6))
+_sump_drop = box(4.1, 1.30, 1.20, at=(0.55, 0.12, -1.15))
+
+crankcase = union([_crank_outer, _gear_outer_1, _gear_outer_2, _pump_pocket_outer, _bridge_cg, _bridge_cp, _neck])
+  | cut(union([_crank_cavity, _gear_cavity_1, _gear_cavity_2, _pump_cavity, _cavity_link, _bore_through, _sump_drop]))
+  | cut(_front_cut)
+  | mat("cast_alu", color=(0.72, 0.75, 0.79), metallic=0.82, roughness=0.38)
+
+# Crankcase main bearing boss (visible behind crankshaft on rear wall)
+bearing_boss = cyl(0.46, 0.55, segs=32, axis=y, at=(0, 0.88, 0))
+  | cut(cyl(0.24, 0.80, segs=28, axis=y, at=(0, 0.88, 0)))
+  | mat("machined_steel", color=(0.82, 0.84, 0.88), metallic=0.95, roughness=0.18)
+
+# ---------- 2. Finned Wet-Sump Oil Pan (bottom reservoir, cutaway recessed slightly to avoid coplanar z-fighting) ----------
+_sump_body = box(4.45, 2.15, 1.15, at=(0.48, 0.42, -1.58)) | bevel(vertical, 0.25, segs=3)
+_sump_flange = box(4.70, 2.35, 0.16, at=(0.48, 0.42, -1.03)) | bevel(vertical, 0.25, segs=3)
+_sump_fins = [box(4.20, 0.08, 0.20, at=(0.48, 0.04 + 0.26 * i, -2.19)) for i in range(6)]
+_sump_hollow = box(3.95, 1.65, 1.15, at=(0.48, 0.24, -1.41)) | bevel(vertical, 0.18, segs=2)
+
+sump_pan = union([_sump_body, _sump_flange] + _sump_fins)
+  | cut(_sump_hollow)
+  | cut(box(12.0, 4.0, 6.0, at=(0.5, CUT_Y - 1.98, -1.4)))
+  | mat("dark_alu", color=(0.22, 0.24, 0.28), metallic=0.75, roughness=0.42)
+
+# Sump drain plug bolt at bottom
+drain_plug = cyl(0.18, 0.18, segs=6, at=(0.35, 0.45, -2.27))
+  | mat("brass", color=(0.85, 0.66, 0.26), metallic=0.92, roughness=0.24)
+
+# ---------- 3. Oil Pickup Strainer + Suction Pipe ----------
+_strainer_bell = cone(0.36, 0.15, 0.26, segs=28, at=(-0.72, 0.20, -1.70))
+_strainer_rim = cyl(0.39, 0.06, segs=28, at=(-0.72, 0.20, -1.82))
+_pickup_tube = tube([(-0.72, 0.20, -1.60), (-0.72, 0.20, -1.18), (-1.42, 0.20, -0.96), (-1.42, 0.20, -0.78)], r=0.10)
+pickup_strainer = union([_strainer_bell, _strainer_rim, _pickup_tube])
+  | mat("steel_pipe", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.25)
+
+# ---------- 4. Cutaway Oil Filter Housing + Pleated Paper Cartridge ----------
+_flt_x = -2.28
+_flt_z = 0.48
+_flt_outer = cyl(0.58, 1.15, segs=36, axis=x, at=(_flt_x, 0.25, _flt_z))
+_flt_mount = box(0.65, 0.65, 0.58, at=(-1.62, 0.42, _flt_z + 0.06))
+_flt_cavity = cyl(0.46, 0.92, segs=36, axis=x, at=(_flt_x - 0.04, 0.25, _flt_z))
+_flt_front_cut = box(1.40, 1.20, 1.40, at=(_flt_x - 0.05, -0.35, _flt_z))
+
+filter_housing = union([_flt_outer, _flt_mount])
+  | cut(_flt_cavity)
+  | cut(_flt_front_cut)
+  | mat("dark_alu", color=(0.22, 0.24, 0.28), metallic=0.75, roughness=0.42)
+
+# Pleated filter element inside cutaway (end caps + radial pleats built at origin then moved!)
+_pleats = [box(0.74, 0.045, 0.24, at=(0, 0, 0.25)) | rot(360 * i / 16, 0, 0) | move(_flt_x - 0.02, 0.25, _flt_z) for i in range(16)]
+_flt_cap_l = cyl(0.39, 0.07, segs=32, axis=x, at=(_flt_x - 0.42, 0.25, _flt_z))
+_flt_cap_r = cyl(0.39, 0.07, segs=32, axis=x, at=(_flt_x + 0.38, 0.25, _flt_z))
+_flt_core = cyl(0.18, 0.84, segs=24, axis=x, at=(_flt_x - 0.02, 0.25, _flt_z))
+
+filter_element = union([_flt_core] + _pleats)
+  | cut(cyl(0.12, 1.0, segs=20, axis=x, at=(_flt_x - 0.02, 0.25, _flt_z)))
+  | mat("filter_paper", color=(0.86, 0.67, 0.30), metallic=0.05, roughness=0.82)
+
+filter_caps = union([_flt_cap_l, _flt_cap_r])
+  | mat("steel_pipe", color=(0.76, 0.78, 0.82), metallic=0.90, roughness=0.25)
+
+# External braided/steel oil feed line from pump -> filter -> cylinder head
+oil_line_pf = tube([(-1.42, 0.22, -0.05), (-1.68, 0.22, 0.14), (-1.85, 0.22, 0.44)], r=0.085)
+  | mat("copper", color=(0.84, 0.48, 0.24), metallic=0.92, roughness=0.22)
+
+# External oil riser gallery pipe climbing up left of cylinder to cylinder head
+oil_riser_pipe = tube([(-1.45, 0.26, 0.65), (-1.45, 0.26, 2.30), (-1.45, 0.26, 4.15), (-0.95, 0.26, 4.55)], r=0.085)
+  | mat("copper", color=(0.84, 0.48, 0.24), metallic=0.92, roughness=0.22)
+
+# ---------- 5. Finned Cylinder Barrel (cast aluminum + steel liner, cutaway) ----------
+_barrel_core = cyl(R_BARREL, 2.38, segs=48, at=(0, 0, 2.36))
+_cyl_fins = [cyl(1.62, 0.075, segs=48, at=(0, 0, 1.38 + 0.265 * i)) for i in range(8)]
+_cyl_base_flange = box(2.65, 2.55, 0.16, at=(0, 0, 1.24)) | bevel(vertical, 0.22, segs=2)
+
+cylinder_barrel = union([_barrel_core, _cyl_base_flange] + _cyl_fins)
+  | cut(cyl(R_LINER - 0.01, 2.80, segs=48, at=(0, 0, 2.36)))
+  | cut(_front_cut)
+  | mat("cast_alu", color=(0.72, 0.75, 0.79), metallic=0.82, roughness=0.38)
+
+# Honed steel cylinder liner (slightly recessed from barrel cutaway for crisp edge!)
+cylinder_liner = cyl(R_LINER, 2.40, segs=48, at=(0, 0, 2.36))
+  | cut(cyl(R_BORE, 2.80, segs=48, at=(0, 0, 2.36)))
+  | cut(box(6.0, 4.0, 4.0, at=(0, CUT_Y - 2.02, 2.36)))
+  | mat("honed_steel", color=(0.56, 0.59, 0.64), metallic=0.95, roughness=0.22)
+
+# Copper head gasket ring between barrel and head
+head_gasket = cyl(1.24, 0.05, segs=44, at=(0, 0, 3.575))
+  | cut(cyl(R_BORE + 0.02, 0.20, segs=44, at=(0, 0, 3.575)))
+  | cut(_front_cut)
+  | mat("copper", color=(0.84, 0.48, 0.24), metallic=0.92, roughness=0.22)
+
+# ---------- 6. Cylinder Head + Valve Cover + Ports + Spark Plug (cutaway) ----------
+_head_block = box(3.05, 2.75, 1.38, at=(0, 0.05, 4.29)) | bevel(vertical, 0.30, segs=3)
+_head_fins = [box(3.45, 3.05, 0.075, at=(0, 0.05, 3.74 + 0.26 * i)) | bevel(vertical, 0.35, segs=3) for i in range(4)]
+_head_dome = box(2.55, 2.35, 0.62, at=(0, 0.05, 5.22)) | bevel(vertical, 0.28, segs=3)
+
+# Combustion chamber + overhead cam & valve-spring gallery cavity (clean vertical clearance for springs!)
+_comb_chamber = cyl(R_BORE + 0.02, 0.44, segs=44, at=(0, 0, 3.74))
+_cam_cavity = box(2.15, 1.85, 1.38, at=(0, 0.02, 4.62)) | bevel(vertical, 0.20, segs=2)
+# Intake port (left) and exhaust port (right)
+_intake_bore = cyl(0.28, 1.45, segs=28, axis=x, at=(-1.10, 0.05, 4.02)) | rot(0, 16, 0)
+_exhaust_bore = cyl(0.26, 1.45, segs=28, axis=x, at=(1.10, 0.05, 4.02)) | rot(0, -16, 0)
+
+cylinder_head = union([_head_block, _head_dome] + _head_fins)
+  | cut(union([_comb_chamber, _cam_cavity, _intake_bore, _exhaust_bore]))
+  | cut(_front_cut)
+  | mat("cast_alu", color=(0.72, 0.75, 0.79), metallic=0.82, roughness=0.38)
+
+# Rocker cover cap (dark anodized top cap, cutaway)
+valve_cover = box(2.65, 2.45, 0.24, at=(0, 0.05, 5.56)) | bevel(vertical, 0.30, segs=3)
+  | cut(_front_cut)
+  | mat("dark_alu", color=(0.22, 0.24, 0.28), metallic=0.75, roughness=0.42)
+
+# Intake manifold stub (left) & Exhaust header stub (right)
+intake_stub = pipe(0.40, 0.27, 0.85, segs=28) | rot(0, 82, 0) | move(-1.72, 0.15, 4.16)
+  | mat("dark_alu", color=(0.22, 0.24, 0.28), metallic=0.75, roughness=0.42)
+
+exhaust_stub = arc_tube(center=(1.75, 0.15, 3.45), rx=0.68, rz=0.68, start=10, end=95, r=0.34)
+  | mat("exhaust_steel", color=(0.72, 0.56, 0.42), metallic=0.88, roughness=0.30)
+
+# Spark plug (ceramic white body + hex nut + threaded tip tilted cleanly into back-center of combustion chamber)
+_sp_hex = cyl(0.15, 0.18, segs=6, at=(0, 0.56, 5.15))
+_sp_base = cyl(0.10, 1.15, segs=20, at=(0, 0.56, 4.48))
+spark_metal = union([_sp_hex, _sp_base]) | mat("machined_steel", color=(0.82, 0.84, 0.88), metallic=0.95, roughness=0.18)
+spark_ceramic = union([cyl(0.10, 0.62, segs=20, at=(0, 0.56, 5.52)), cyl(0.048, 0.14, segs=16, at=(0, 0.56, 5.88))])
+  | mat("ceramic", color=(0.95, 0.95, 0.93), metallic=0.0, roughness=0.20)
+
+# ---------- 7. Hex Flange Bolts (mechanical realism!) ----------
+_bolt_pts = [
+  (-1.35, 0.82), (-1.45, -0.05), (-1.25, -0.92),
+  (0.35, -0.92), (1.75, -0.92), (2.95, -0.82),
+  (3.25, -0.25), (2.75, 0.72), (1.68, 1.18),
+  (-1.12, 1.28), (1.12, 1.28), (-1.15, 5.42), (1.15, 5.42)
+]
+bolts = [cyl(0.085, 0.16, segs=6, axis=y, at=(bx, CUT_Y - 0.02, bz)) for (bx, bz) in _bolt_pts]
+  | mat("chrome", color=(0.90, 0.92, 0.95), metallic=1.0, roughness=0.12)
+
+# ---------- 8. Studio Engineering Plinth / Display Mount ----------
+_mount_l = box(0.38, 1.20, 0.90, at=(-1.25, 0.45, -2.55))
+_mount_r = box(0.38, 1.20, 0.90, at=(2.15, 0.45, -2.55))
+_plinth = cyl(3.95, 0.34, segs=64, at=(0.45, 0.35, -3.12))
+stand = union([_mount_l, _mount_r, _plinth])
+  | mat("plinth", color=(0.11, 0.12, 0.14), metallic=0.45, roughness=0.55)

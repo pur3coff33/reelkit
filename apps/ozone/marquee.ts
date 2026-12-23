@@ -1,5 +1,5 @@
 // The Birdland sign's bulbs (chapter 1): where each sits around the sign and when it dies on "the jazz stopped". Shared by
-// the picture (Boards.tsx, MarqueeBoard) and the sound (parts/01-birdland/music.ts clicks each bulb out), so they agree.
+// the picture (Boards.tsx, MarqueeBoard) and the sound (retired/01-birdland/music.ts clicks each bulb out), so they agree.
 
 /** The sign's face in frame pixels. */
 export const SIGN = { x0: 300, y0: 150, x1: 1620, y1: 720 };

@@ -3,10 +3,10 @@
 import { KokoroTTS, TextSplitterStream } from "kokoro-js";
 import { phonemesOf } from "../../src/kit/voice/kokoro";
 import { SCRIPT as OPEN } from "./parts/00-open/script";
-import { SCRIPT as BIRDLAND } from "./parts/01-birdland/script";
-import { SCRIPT as FIFTEEN } from "./parts/04-fifteen/script";
+import { SCRIPT as CLUB } from "./parts/04-why/script";
+import { SCRIPT as FIFTEEN } from "./parts/02-fifteen/script";
 
-const LINES = [...OPEN.lines, ...BIRDLAND.lines, ...FIFTEEN.lines];
+const LINES = [...OPEN.lines, ...CLUB.lines, ...FIFTEEN.lines];
 
 const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 let same = 0, diff = 0;

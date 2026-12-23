@@ -1,23 +1,30 @@
 // The drawn pictures: the plan (the film's recurring image, the door's swing in red), the section with the smoke coming down,
 // the court's words on paper, the street map with the 2008 photo, and the cards. All in the documentary's quiet type.
 import type { CSSProperties, ReactNode } from "react";
-import { AbsoluteFill, Img, staticFile } from "remotion";
+import { AbsoluteFill, Img, staticFile, useCurrentFrame } from "remotion";
+import { DepthPhoto } from "../../src/kit/doc/DepthPhoto";
+import type { Look } from "../../src/kit/doc/look";
+import { DEPTHS } from "./depths";
+import { photoLook, subjectOf } from "./photoLooks";
 import { DOC_FONT } from "../../src/kit/doc/Text";
 import { APPROVED, BAR, BOOTH, D, DANCE, DESK, DOORS, HALL, MEZZ, MEZZ_Y, ROOMS, STAIRS, STOREY, TABLES, UNKNOWN, W, WALLS, crowd, type Door } from "./plan";
 import { BUILDINGS, ROADS } from "./streets.gen";
+import { CITY, HOSPITALS } from "./city.gen";
 import { BULBS, SIGN, offAt } from "./marquee";
 import { coverTransform, moveAt, type Move } from "../../src/kit/doc/film";
 import { Grade } from "../../src/kit/doc/Still";
+import { typedCount } from "../../src/kit/doc/typist";
 
 export const INK = "#d5dadc";
 export const PAPER = "#0d1215";
 export const RED = "#e0483f";
 const AMBER = "#e9b25c";
-const label: CSSProperties = { fontFamily: DOC_FONT, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(230,234,236,0.78)" };
+export const label: CSSProperties = { fontFamily: DOC_FONT, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(230,234,236,0.78)" };
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
+const ease = (k: number) => k * k * (3 - 2 * k);
 
 /** `push` 0 … 1: a slow push-in on the drawing (up to 6%), so a board that holds for a while still moves. */
-function Paper({ children, push = 0 }: { children: ReactNode; push?: number }) {
+export function Paper({ children, push = 0 }: { children: ReactNode; push?: number }) {
   const z = 1 + 0.06 * push;
   return (
     <AbsoluteFill style={{ background: PAPER, transform: `scale(${z})`, transformOrigin: "50% 48%" }}>
@@ -36,7 +43,10 @@ function Paper({ children, push = 0 }: { children: ReactNode; push?: number }) {
 
 /** The quiet mark on every drawn or rebuilt picture. */
 export function Mark({ text }: { text: string }) {
-  return <div style={{ ...label, position: "absolute", left: 56, top: 50, fontSize: 21, color: "rgba(255,255,255,0.66)", border: "1px solid rgba(255,255,255,0.4)", padding: "5px 12px 4px" }}>{text}</div>;
+  // Corner labels ("Illustration", "Reconstruction", source notes) are no longer drawn (the user, 2026-12-03: as little
+  // text as possible): one opening line says the film is a dramatised reconstruction, and sources go in the description.
+  void text;
+  return null;
 }
 
 // ── The plan ─────────────────────────────────────────────────────────────────────────────────────────
@@ -248,10 +258,19 @@ export function SectionBoard({ smoke, seconds, heat, dark = 0, rush = 0, notes =
 
 // ── The record ───────────────────────────────────────────────────────────────────────────────────────
 
+/** Typed text by a typist's clock (typed.ts): the characters whose key has gone down by `at` seconds. */
+export type Typing = { times: number[]; at: number };
+/** How much is typed and how far the highlight has run: by `typing` when given (the highlight follows the last key),
+ *  otherwise evenly by `k` (typing done at `typedBy`, highlight from `hlFrom` over `hlFor`). */
+function typedState(length: number, k: number, typing: Typing | undefined, typedBy: number, hlFrom: number, hlFor: number) {
+  if (!typing) return { shown: Math.round(length * clamp(k / typedBy)), hl: clamp((k - hlFrom) / hlFor) };
+  return { shown: typedCount(typing.times, typing.at), hl: clamp((typing.at - typing.times[typing.times.length - 1] - 0.3) / 0.8) };
+}
+
 /** A line from a ruling, typed on paper as it's read, the key words highlighted. Shown as a quotation, never as a facsimile. */
-export function QuoteBoard({ k, before, mark, after, source, kicker = "Quoted from the decision" }: { k: number; before: string; mark: string; after: string; source: string; kicker?: string }) {
-  const all = before + mark + after, shown = Math.round(all.length * clamp(k / 0.6));
-  const hl = clamp((k - 0.62) / 0.25);
+export function QuoteBoard({ k, before, mark, after, source, kicker = "Quoted from the decision", typing }: { k: number; before: string; mark: string; after: string; source: string; kicker?: string; typing?: Typing }) {
+  const all = before + mark + after;
+  const { shown, hl } = typedState(all.length, k, typing, 0.6, 0.62, 0.25);
   const part = (s: string, from: number) => s.slice(0, Math.max(0, shown - from));
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1b1a18 0%, #0a0a09 75%)", alignItems: "center", justifyContent: "center" }}>
@@ -345,6 +364,23 @@ export function TitleCard({ t }: { t: number }) {
   );
 }
 
+/** A chapter's title over its first shot (PartFilm draws it; no card on black: the user, 2026-12-03). It comes up once the
+ *  dissolve from the last chapter has settled, on a shade that darkens only the left of the picture, and goes as the
+ *  first line starts (`until`, the part's intro). */
+export function ChapterTitle({ t, n, title, until }: { t: number; n: string; title: string; until: number }) {
+  const out = 1 - clamp((t - (until - 0.5)) / 0.8), k = clamp((t - 0.7) / 0.9);
+  return (
+    <AbsoluteFill style={{ opacity: out }}>
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(4,5,7,0.82) 0%, rgba(4,5,7,0.55) 32%, rgba(4,5,7,0) 62%)", opacity: clamp((t - 0.4) / 0.8) }} />
+      <AbsoluteFill style={{ alignItems: "flex-start", justifyContent: "center", paddingLeft: 160 }}>
+        <div style={{ ...label, fontSize: 26, letterSpacing: "0.4em", color: RED, opacity: k, textShadow: "0 2px 12px rgba(0,0,0,0.8)" }}>Chapter {n}</div>
+        <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 124, color: "#f2efe8", marginTop: 6, opacity: clamp((t - 0.95) / 0.8), transform: `translateX(${(1 - clamp((t - 0.95) / 0.8)) * -16}px)`, textShadow: "0 4px 30px rgba(0,0,0,0.75)" }}>{title}</div>
+        <div style={{ width: 240 * clamp((t - 1.2) / 1), height: 3, background: RED, marginTop: 22, opacity: 0.85 }} />
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+}
+
 export function ChapterCard({ t, n, title }: { t: number; n: string; title: string }) {
   return (
     <AbsoluteFill style={{ background: "#08090b", alignItems: "flex-start", justifyContent: "center", paddingLeft: 220 }}>
@@ -364,6 +400,16 @@ export function WarningCard({ t }: { t: number }) {
           This film tells the story of a fire in which 162 people died, most of them students. It contains descriptions some viewers may find distressing.
         </div>
       </div>
+    </AbsoluteFill>
+  );
+}
+
+/** The film's one opening line (the user, 2026-12-03), low and small over the first shot, in and out by `t` (s). */
+export function Disclaimer({ t, until }: { t: number; until: number }) {
+  const o = clamp(t / 0.8) * clamp((until - t) / 0.8);
+  return (
+    <AbsoluteFill style={{ alignItems: "center", justifyContent: "flex-end", paddingBottom: 120, opacity: o }}>
+      <div style={{ ...label, fontSize: 28, letterSpacing: "0.2em", color: "rgba(230,234,236,0.78)" }}>A dramatised reconstruction based on news reports and court records</div>
     </AbsoluteFill>
   );
 }
@@ -390,7 +436,7 @@ const ph = (x: number, y: number): [number, number] => [PH.x + x, PH.y + y];
  *  corrugated awning, a metal shutter, a pillar either side), and the drawing's title block naming what it was.
  *  `photo` 0 … 1 shows the photograph under the lines; `draw` 0 … 1 traces them; `t` pushes in slowly.
  *  `block` is the title block's content (the photo's caption, then the names; the last current, earlier ones struck). */
-export function NamesBoard({ t, photo = 0, draw = 1, names, head, note = [] }: { t: number; photo?: number; draw?: number; names: { name: string; year: string }[]; head?: { kicker: string; big: string; sub: string }; note?: { text: string; at: number }[] }) {
+export function NamesBoard({ t, photo = 0, draw = 1, names, head, headIn = 1, note = [] }: { t: number; photo?: number; draw?: number; names: { name: string; year: string }[]; head?: { kicker: string; big: string; sub: string }; headIn?: number; note?: { text: string; at: number }[] }) {
   const line = { stroke: INK, strokeWidth: 2.4, fill: "none" } as const;
   const R = (x0: number, y0: number, x1: number, y1: number, o = 1) => {
     const [a, b] = ph(x0, y0), [c, d] = ph(x1, y1);
@@ -424,7 +470,7 @@ export function NamesBoard({ t, photo = 0, draw = 1, names, head, note = [] }: {
         <text x={PH.x + 320} y={PH.y + 846} fill={INK} fillOpacity={0.55 * draw} fontFamily={DOC_FONT} fontWeight={600} fontSize={16} letterSpacing="0.2em" textAnchor="middle">FRONT ELEVATION · TIMOG AVENUE · TRACED FROM A 2008 PHOTOGRAPH</text>
       </svg>
       {head ? (
-        <div style={{ position: "absolute", left: 1000, top: 330, width: 760, opacity: photo }}>
+        <div style={{ position: "absolute", left: 1000, top: 330, width: 760, opacity: photo * clamp(headIn) }}>
           <div style={{ ...label, fontSize: 22 }}>{head.kicker}</div>
           <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 80, color: "#f2ede4", lineHeight: 1.05, marginTop: 10 }}>{head.big}</div>
           <div style={{ ...label, fontSize: 24, color: AMBER, marginTop: 14 }}>{head.sub}</div>
@@ -559,8 +605,17 @@ export function BoardTable({ t, at, truth = 0 }: { t: number; at: [number, numbe
 
 /** A real photo filling the frame, moved slowly (`move`: [x, y, zoom] from → to, x and y 0 … 1 of the image), graded like
  *  the rest of the record. `box` rings a detail in the photo (image fractions) as `boxed` goes 0 … 1: the evidence the
- *  line is about. `credit` sits bottom left, `tag` top left (what and when). */
-export function Photo({ src, size, move, k, box, boxed = 0, credit, tag }: { src: string; size: { width: number; height: number }; move: Move; k: number; box?: { x0: number; y0: number; x1: number; y1: number }; boxed?: number; credit: string; tag: string }) {
+ *  line is about. No tag or credit on screen: credits.ts holds them for the description. */
+export function Photo({ src, size, move, k, box, boxed = 0 }: { src: string; size: { width: number; height: number }; move: Move; k: number; box?: { x0: number; y0: number; x1: number; y1: number }; boxed?: number }) {
+  const f = useCurrentFrame();
+  // With hand-drawn depth (depths.ts), the photo is a 2.5D shot with its treatment (photoLooks.ts); a box becomes a light
+  // finding the evidence.
+  if (DEPTHS[src])
+    return (
+      <DepthPhoto src={src} depth={DEPTHS[src]} look={photoLook(src, move, size, k, f, box, boxed)} k={k}>
+        <Grade />
+      </DepthPhoto>
+    );
   const frame = { width: 1920, height: 1080 };
   const { scale, tx, ty } = coverTransform(size, frame, moveAt(move, k));
   const at = (x: number, y: number): [number, number] => [tx + x * size.width * scale, ty + y * size.height * scale];
@@ -579,8 +634,6 @@ export function Photo({ src, size, move, k, box, boxed = 0, credit, tag }: { src
           <rect x={b[0] - 14} y={b[1] - 12} width={b[2] - b[0] + 28} height={b[3] - b[1] + 24} rx={6} fill="none" stroke={AMBER} strokeWidth={3} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - e} />
         </svg>
       ) : null}
-      <div style={{ ...label, position: "absolute", left: 56, top: 50, fontSize: 21, color: "rgba(255,255,255,0.8)", background: "rgba(0,0,0,0.35)", border: "1px solid rgba(255,255,255,0.4)", padding: "5px 12px 4px" }}>{tag}</div>
-      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.6)", textShadow: "0 1px 3px #000" }}>{credit}</div>
     </AbsoluteFill>
   );
 }
@@ -596,10 +649,12 @@ export function PaperStack({ t, sheets, focus = -1, dim = 0 }: { t: number; shee
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 45%, #1e1b17 0%, #0a0908 75%)" }}>
       {sheets.map((s, i) => {
-        const o = clamp((t - s.in) / 0.5), st = clamp((t - s.at) / 0.18), fo = focus < 0 || focus === i ? 1 : 0.35;
+        const o = clamp((t - s.in) / 0.5), solid = clamp((t - s.in) / 0.15), st = clamp((t - s.at) / 0.18), fo = focus < 0 || focus === i ? 1 : 0.35;
         const x = 180 + i * step + (n === 1 ? (1560 - w) / 2 : 0), y = 130 + (i % 2) * 34 + (1 - o) * 60;
         return (
-          <div key={i} style={{ position: "absolute", left: x, top: y, width: w, height: h, background: "linear-gradient(#eee8db, #e2dccd)", boxShadow: "0 24px 60px rgba(0,0,0,0.6)", transform: `rotate(${-3 + ((i * 37) % 7)}deg)`, opacity: o * (1 - dim * (1 - fo)), padding: w * 0.08, boxSizing: "border-box" }}>
+          // A dimmed paper is darkened, never made see-through: through a translucent sheet the one beneath showed, and its
+          // edges looked un-dimmed (the user, 2026-12-02).
+          <div key={i} style={{ position: "absolute", left: x, top: y, width: w, height: h, background: "linear-gradient(#eee8db, #e2dccd)", boxShadow: "0 24px 60px rgba(0,0,0,0.6)", transform: `rotate(${-3 + ((i * 37) % 7)}deg)`, opacity: solid, filter: fo < 1 && dim > 0 ? `brightness(${(1 - 0.68 * dim).toFixed(3)})` : undefined, padding: w * 0.08, boxSizing: "border-box" }}>
             <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: w * 0.075, color: "#2a2620", letterSpacing: "0.04em", lineHeight: 1.1, textTransform: "uppercase" }}>{s.title}</div>
             <div style={{ fontFamily: DOC_FONT, fontWeight: 600, fontSize: w * 0.036, color: "#6b6357", letterSpacing: "0.1em", marginTop: w * 0.025, textTransform: "uppercase" }}>{s.sub}</div>
             {Array.from({ length: 9 }, (_, k) => <div key={k} style={{ height: w * 0.016, width: `${[92, 80, 88, 70, 95, 60, 85, 75, 50][k]}%`, background: "rgba(60,54,46,0.18)", marginTop: w * 0.045 }} />)}
@@ -708,16 +763,6 @@ export function PlanStudy({ people = 0, dims = 0, exit = 0, differ = 0, corridor
   );
 }
 
-/** The tag (what and when) and credit of a real picture shown some other way than `Photo` (a print, a clip). */
-export function Credit({ tag, credit }: { tag: string; credit: string }) {
-  return (
-    <>
-      <div style={{ ...label, position: "absolute", left: 56, top: 50, fontSize: 21, color: "rgba(255,255,255,0.8)", border: "1px solid rgba(255,255,255,0.4)", padding: "5px 12px 4px" }}>{tag}</div>
-      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.6)" }}>{credit}</div>
-    </>
-  );
-}
-
 // ── People, the press, dates, diagrams ───────────────────────────────────────────────────────────────
 
 /** Two numbers set against each other: `big` first, `small` arriving at `k2` 0 … 1. */
@@ -739,54 +784,52 @@ export function Numbers({ k, k2 }: { k: number; k2: number }) {
 }
 
 /** Real portraits in a row of frames, each arriving in turn (`k` 0 … 1), its name under it and a small credit. */
-export function PortraitWall({ k, people, title, note }: { k: number; people: { name: string; src: string; credit: string; pos?: string }[]; title: string; note: string }) {
-  const n = people.length, cols = Math.ceil(n / 2), w = 330, h = 330, gap = 36;
-  const x0 = (1920 - (cols * w + (cols - 1) * gap)) / 2;
+/** The people who played Birdland, one after another, each a 2.5D portrait with the world falling away behind them and
+ *  their name slammed in large (`k` 0 … 1 runs through them; past 1 the last one holds). */
+export function PortraitWall({ k, people, title }: { k: number; people: { name: string; src: string; pos?: string }[]; title: string }) {
+  const n = people.length, i = Math.min(n - 1, Math.floor(clamp(k) * n)), local = Math.min(1.4, Math.max(0, k * n - i)), p = people[i];
+  const [sx, sy] = subjectOf(DEPTHS[p.src]), slam = clamp(local / 0.12);
+  const look: Look = { from: { x: sx - 0.1, y: sy + 0.08, zoom: 1.3 }, to: { x: sx - 0.07, y: sy + 0.05, zoom: 1.5 }, parallax: 30, dim: 0.8 };
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1c1712 0%, #070605 75%)" }}>
-      <div style={{ ...label, position: "absolute", left: 0, width: 1920, top: 48, textAlign: "center", fontSize: 24, color: AMBER }}>{title}</div>
-      {people.map((p, i) => {
-        const o = clamp(k * n * 1.2 - i), col = i % cols, row = Math.floor(i / cols);
-        return (
-          <div key={p.name} style={{ position: "absolute", left: x0 + col * (w + gap), top: 110 + row * (h + 92), width: w, opacity: o, transform: `translateY(${(1 - o) * 14}px)` }}>
-            <div style={{ width: w, height: h, overflow: "hidden", boxShadow: "0 16px 40px rgba(0,0,0,0.6)" }}>
-              <Img src={staticFile(p.src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: p.pos ?? "50% 25%", filter: "saturate(0.8) contrast(1.05)" }} />
-            </div>
-            <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 30, color: "#f2ede4", marginTop: 10 }}>{p.name}</div>
-            <div style={{ ...label, fontSize: 12, color: "rgba(255,255,255,0.45)", marginTop: 2, letterSpacing: "0.08em" }}>{p.credit}</div>
-          </div>
-        );
-      })}
-      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.5)" }}>{note}</div>
-    </AbsoluteFill>
+    <DepthPhoto src={p.src} depth={DEPTHS[p.src]} look={look} k={local / 1.4}>
+      <Grade />
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.35) 40%, rgba(0,0,0,0) 60%)" }} />
+      <div style={{ ...label, position: "absolute", left: 120, top: 300, fontSize: 24, color: AMBER }}>{title}</div>
+      <div style={{ position: "absolute", left: 120, top: 350, fontFamily: DOC_FONT, fontWeight: 800, fontSize: 120, lineHeight: 0.95, color: "#f4efe6", maxWidth: 800, transform: `scale(${1 + 0.25 * (1 - slam)})`, transformOrigin: "left center", opacity: slam }}>{p.name}</div>
+    </DepthPhoto>
   );
 }
 
-/** A real person: their photo large on the right (cropped at `pos`, pushed in slowly by `k`), their name and what they
- *  were on the left, and optionally their words typed beside them (`quote`, typed as `typed` goes 0 … 1). */
-export function Portrait({ src, k, pos = "50% 30%", zoom = 1, name, role, credit, tag, quote, typed = 1, box = { w: 820, h: 900 } }: { src: string; k: number; pos?: string; zoom?: number; name: string; role: string; credit: string; tag: string; quote?: string; typed?: number; box?: { w: number; h: number } }) {
-  const o = clamp(k * 6), shown = quote ? quote.slice(0, Math.round(quote.length * clamp(typed))) : "";
+/** A real person: their photo large on the right (cropped at `pos`, pushed in slowly by `k`). `card`: their name and
+ *  what they were, small on the left: only the first time the film shows them (text.test.ts checks). Their words are
+ *  read by the narrator, never typed on screen. */
+export function Portrait({ src, k, pos = "50% 30%", zoom = 1, name, role, card = false, box = { w: 820, h: 900 } }: { src: string; k: number; pos?: string; zoom?: number; name: string; role: string; card?: boolean; box?: { w: number; h: number } }) {
+  // The person full frame in depth, the world falling away behind them, kept right of centre; their name and words on the
+  // dark left. (`pos`, `zoom` and `box` placed the old framed photo; the depth photo frames by the person's outline.)
+  void pos;
+  void box;
+  const [sx, sy] = subjectOf(DEPTHS[src]), z = Math.max(1.3, zoom * 1.15);
+  const look: Look = { from: { x: sx - 0.17, y: sy + 0.05, zoom: z }, to: { x: sx - 0.15, y: sy + 0.04, zoom: z * 1.06 }, parallax: 26, dim: 0.85 };
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 70% 45%, #1a1d21 0%, #07080a 70%)" }}>
-      <div style={{ position: "absolute", right: 100, top: (1080 - box.h) / 2 - 20, width: box.w, height: box.h, overflow: "hidden", opacity: o, boxShadow: "0 30px 80px rgba(0,0,0,0.7)" }}>
-        <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${zoom * (1 + 0.05 * k)})`, transformOrigin: pos, filter: "contrast(1.05) saturate(0.85)" }} />
-        <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,0.45) 100%)" }} />
-      </div>
-      <div style={{ position: "absolute", left: 130, top: quote ? 250 : 400, width: 1920 - box.w - 330, opacity: clamp((k * 6) - 0.5) }}>
-        <div style={{ width: 64, height: 4, background: RED, marginBottom: 22 }} />
-        <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 76, color: "#f2efe8", lineHeight: 1.02 }}>{name}</div>
-        <div style={{ ...label, fontSize: 24, marginTop: 14 }}>{role}</div>
-        {quote ? <div style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 46, lineHeight: 1.35, color: "#efe9dc", marginTop: 54 }}>“{shown}{shown.length < quote.length ? "" : "”"}</div> : null}
-      </div>
-      <Credit tag={tag} credit={credit} />
-    </AbsoluteFill>
+    <DepthPhoto src={src} depth={DEPTHS[src]} look={look} k={k}>
+      <Grade />
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(4,5,7,0.8) 0%, rgba(4,5,7,0.55) 30%, rgba(4,5,7,0) 52%)" }} />
+      {card ? (
+        <div style={{ position: "absolute", left: 110, bottom: 380, width: 620, opacity: clamp((k * 6) - 0.5) }}>
+          <div style={{ width: 48, height: 3, background: RED, marginBottom: 16 }} />
+          <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 52, color: "#f2efe8", lineHeight: 1.05 }}>{name}</div>
+          <div style={{ ...label, fontSize: 20, marginTop: 10 }}>{role}</div>
+        </div>
+      ) : null}
+    </DepthPhoto>
   );
 }
 
 /** A news report quoted as a clipping in our own type (not a facsimile of the page): the outlet and date, the headline,
  *  the quoted sentence with the words that matter highlighted (`k` types it, the highlight follows). */
-export function NewsClip({ k, outlet, date, headline, byline, before, mark, after }: { k: number; outlet: string; date: string; headline: string; byline: string; before: string; mark: string; after: string }) {
-  const all = before + mark + after, shown = Math.round(all.length * clamp(k / 0.65)), hl = clamp((k - 0.68) / 0.22);
+export function NewsClip({ k, outlet, date, headline, byline, before, mark, after, typing }: { k: number; outlet: string; date: string; headline: string; byline: string; before: string; mark: string; after: string; typing?: Typing }) {
+  const all = before + mark + after;
+  const { shown, hl } = typedState(all.length, k, typing, 0.65, 0.68, 0.22);
   const part = (s: string, from: number) => s.slice(0, Math.max(0, shown - from));
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1b1a18 0%, #0a0a09 75%)", alignItems: "center", justifyContent: "center" }}>
@@ -806,10 +849,12 @@ export function NewsClip({ k, outlet, date, headline, byline, before, mark, afte
 }
 
 /** A month on a wall calendar, one day circled in red as `k` goes 0 … 1. March 1996 began on a Friday. */
-export function DateCard({ k, month, year, firstWeekday, days, day }: { k: number; month: string; year: number; firstWeekday: number; days: number; day: number }) {
-  const cell = 132, x0 = (1920 - 7 * cell) / 2, y0 = 300, circ = clamp((k - 0.3) / 0.5);
+/** `aside` 1 → 0: the calendar starts pushed right and small (room for a chapter title on the left) and dollies in. */
+export function DateCard({ k, month, year, firstWeekday, days, day, aside = 0 }: { k: number; month: string; year: number; firstWeekday: number; days: number; day: number; aside?: number }) {
+  const cell = 132, x0 = (1920 - 7 * cell) / 2, y0 = 300, circ = clamp((k - 0.3) / 0.5), a = clamp(aside);
   return (
     <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 40%, #1d1b18 0%, #0a0908 75%)" }}>
+      <AbsoluteFill style={{ transform: `translateX(${a * 470}px) scale(${1 - a * 0.14})` }}>
       <div style={{ position: "absolute", left: x0 - 50, top: 110, width: 7 * cell + 100, height: 800, background: "linear-gradient(#eee8db, #e2dccd)", boxShadow: "0 30px 80px rgba(0,0,0,0.6)", transform: "rotate(-0.8deg)" }} />
       <div style={{ position: "absolute", left: x0, top: 150, width: 7 * cell, display: "flex", justifyContent: "space-between", alignItems: "baseline", transform: "rotate(-0.8deg)" }}>
         <div style={{ fontFamily: DOC_FONT, fontWeight: 800, fontSize: 84, color: "#2a2620", letterSpacing: "0.04em" }}>{month.toUpperCase()}</div>
@@ -826,6 +871,7 @@ export function DateCard({ k, month, year, firstWeekday, days, day }: { k: numbe
           return <ellipse cx={cx} cy={cy} rx={r + 8} ry={r - 4} fill="none" stroke="rgba(190,40,34,0.85)" strokeWidth={6} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - circ} transform={`rotate(-8 ${cx} ${cy})`} />;
         })()}
       </svg>
+      </AbsoluteFill>
       <Mark text="Illustration" />
     </AbsoluteFill>
   );
@@ -885,7 +931,408 @@ export function GasCard({ t, a, b }: { t: number; a: number; b: number }) {
         {gas(clamp(a), "CO", "Carbon monoxide", "Takes the place of oxygen in the blood.")}
         {gas(clamp(b), "HCN", "Hydrogen cyanide", "From burning foam and fabric. Enough of it kills within minutes.")}
       </AbsoluteFill>
-      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.5)" }}>Source: FlipScience, “Playing with fire”, 2021</div>
+      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.5)" }}>Sources: University of Utah Health, “Smoke inhalation dangers”, 2018 · FlipScience, “Playing with fire”, 2021</div>
     </AbsoluteFill>
+  );
+}
+
+// ── Chapter 5: the morning ───────────────────────────────────────────────────────────────────────────
+
+/** Where the injured were taken: Metro Manila's main roads (OSM), the club pinned in red. `k1` 0 … 1 draws the line to
+ *  East Avenue Medical Center and counts its 50; `k2` 0 … 1 pulls out to the whole city as lines reach the others. */
+export function HospitalMap({ k1, k2 }: { k1: number; k2: number }) {
+  const SITE: [number, number] = [70, -31];
+  const z = ease(clamp(k2 / 0.55));
+  const lerp = (a: number, b: number) => a + (b - a) * z;
+  const s = Math.exp(lerp(Math.log(0.42), Math.log(0.085))), c: [number, number] = [lerp(720, -1750), lerp(375, -4278)], sx = lerp(900, 860);
+  const M = (x: number, y: number): [number, number] => [sx + (x - c[0]) * s, 540 - (y - c[1]) * s];
+  const [px, py] = M(...SITE);
+  const first = HOSPITALS[0], rest = HOSPITALS.slice(1);
+  const line = (h: (typeof HOSPITALS)[number], k: number, i: number) => {
+    const [hx, hy] = M(...h.at), e = clamp(k);
+    if (e <= 0) return null;
+    const big = i === 0, left = hx < px - 40 && !big;
+    return (
+      <g key={h.name}>
+        <line x1={px} y1={py} x2={px + (hx - px) * e} y2={py + (hy - py) * e} stroke="#f4f1ea" strokeOpacity={big ? 0.85 : 0.55} strokeWidth={big ? 3 : 2} strokeDasharray={big ? undefined : "6 7"} />
+        <circle cx={hx} cy={hy} r={big ? 10 : 7} fill="#f4f1ea" opacity={clamp((e - 0.9) * 10)} />
+        <text x={hx + (left ? -20 : 20)} y={hy + 8} fill="#f4f1ea" fillOpacity={clamp((e - 0.9) * 10)} fontFamily={DOC_FONT} fontWeight={700} fontSize={big ? 26 : 20} letterSpacing="0.12em" textAnchor={left ? "end" : "start"}>{h.name.toUpperCase()}</text>
+      </g>
+    );
+  };
+  const n = Math.round(50 * clamp((k1 - 0.45) / 0.4));
+  const [ex, ey] = M(...first.at);
+  return (
+    <AbsoluteFill style={{ background: "#0b0e11" }}>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        {CITY.map((w, i) => <polyline key={i} points={w.pts.map((p) => M(...p).join(",")).join(" ")} fill="none" stroke={w.kind === "river" ? "#2b4256" : w.kind === "trunk" ? "#4c545c" : "#30373e"} strokeWidth={w.kind === "trunk" ? 3.2 : w.kind === "river" ? 2.6 : 1.7} strokeLinecap="round" strokeLinejoin="round" />)}
+        {line(first, k1 / 0.45, 0)}
+        {rest.map((h, i) => line(h, (k2 - 0.18 - i * 0.12) / 0.2, i + 1))}
+        <circle cx={px} cy={py} r={28 + 8 * Math.sin(k1 * 9 + k2 * 9)} fill="none" stroke={RED} strokeOpacity={0.35} />
+        <circle cx={px} cy={py} r={10} fill={RED} />
+        <text x={px - 22} y={py + 44} fill="#f2ede4" fontFamily={DOC_FONT} fontWeight={700} fontSize={24} letterSpacing="0.12em" textAnchor="end">OZONE DISCO</text>
+      </svg>
+      <div style={{ position: "absolute", left: ex + 22, top: ey - 112, opacity: clamp((k1 - 0.45) * 6) * (1 - 0.6 * z), fontFamily: DOC_FONT, fontWeight: 700, fontSize: 84, color: "#f4f1ea", lineHeight: 1 }}>
+        {n}<span style={{ fontSize: 26, letterSpacing: "0.14em", marginLeft: 14, color: INK }}>INJURED</span>
+      </div>
+      <Mark text="Where the injured were taken" />
+      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.45)" }}>Map © OpenStreetMap contributors · hospitals as reported by the Manila Bulletin, March 1996 (V. Luna is today's AFP Medical Center)</div>
+    </AbsoluteFill>
+  );
+}
+
+/** Words set over a real photo, one by one from the left (`items[i].at`, seconds into the shot), the photo darkened behind
+ *  them. `red` marks the one the film is about. */
+export function SaidOver({ t, kicker, items }: { t: number; kicker: string; items: { text: string; at: number; red?: boolean }[] }) {
+  const o = clamp((t - items[0].at + 0.6) / 0.8);
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.75) 34%, rgba(0,0,0,0) 62%)", opacity: o }} />
+      <div style={{ position: "absolute", left: 110, top: 300, opacity: o }}>
+        <div style={{ ...label, fontSize: 20, color: "rgba(255,255,255,0.6)", marginBottom: 28 }}>{kicker}</div>
+        {items.map((it) => {
+          const a = clamp((t - it.at) / 0.5);
+          return <div key={it.text} style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 58, lineHeight: 1.25, color: it.red ? RED : "#f4f1ea", opacity: a, transform: `translateX(${(1 - a) * -18}px)` }}>{it.text}</div>;
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+// ── Chapter 6: eighteen years ────────────────────────────────────────────────────────────────────────
+
+/** Where the ribbon's camera sits: the year at the frame's centre and how many pixels a year takes. */
+export type RibbonView = { year: number; ppy: number };
+/** Glides between two views (eased; the scale in log, so a pull-out reads evenly). */
+export function glide(a: RibbonView, b: RibbonView, k: number): RibbonView {
+  const e = ease(clamp(k));
+  return { year: a.year + (b.year - a.year) * e, ppy: Math.exp(Math.log(a.ppy) + (Math.log(b.ppy) - Math.log(a.ppy)) * e) };
+}
+/** A day as a fractional year. */
+export const yearOf = (y: number, month: number, day: number) => {
+  const start = Date.UTC(y, 0, 1), next = Date.UTC(y + 1, 0, 1);
+  return y + (Date.UTC(y, month - 1, day) - start) / (next - start);
+};
+export type RibbonCard = { at: number; date: string; title: string; sub?: string; up?: boolean; dx?: number; o: number; red?: boolean; quote?: boolean };
+export type RibbonSentence = { from: number; min: number; max: number; label: string; k: number; served: number };
+const FIRE = yearOf(1996, 3, 18);
+
+/** Thirty years as one long ribbon from the night of the fire: the camera glides along it (`view`), events surface as
+ *  cards on their day (`cards`, each faded by its `o`); `seen` keeps a dot where a card was. `span` brackets a stretch of
+ *  years; `sentences` draws prison terms to scale as hollow bars, `served` 0 … 1 writing what became of them. */
+export function YearsRibbon({ view, cards, span, sentences = [], seen = [], now, title }: { view: RibbonView; cards: RibbonCard[]; span?: { from: number; to: number; label: string; k: number; o?: number }; sentences?: RibbonSentence[]; seen?: number[]; now?: { at: number; label: string; o: number }; title?: { text: string; o: number } }) {
+  const Y = 470, X = (y: number) => 960 + (y - view.year) * view.ppy;
+  const y0 = Math.floor(view.year - 960 / view.ppy) - 1, y1 = Math.ceil(view.year + 960 / view.ppy) + 1;
+  const years: number[] = [];
+  for (let y = Math.max(1990, y0); y <= Math.min(2030, y1); y++) years.push(y);
+  const months = view.ppy > 260;
+  const fx = X(FIRE);
+  return (
+    <Paper>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        <line x1={0} y1={Y} x2={Math.max(0, fx)} y2={Y} stroke="rgba(255,255,255,0.18)" strokeWidth={2} />
+        <line x1={Math.max(0, fx)} y1={Y} x2={1920} y2={Y} stroke={INK} strokeOpacity={0.8} strokeWidth={3} />
+        {years.map((y) => {
+          const x = X(y), skip = view.ppy < 70 && y % 5 !== 0 && y !== 1996;
+          return (
+            <g key={y}>
+              <line x1={x} y1={Y - 16} x2={x} y2={Y + 16} stroke={INK} strokeOpacity={0.7} strokeWidth={2} />
+              {months ? Array.from({ length: 11 }, (_, m) => { const mx = x + ((m + 1) / 12) * view.ppy; return <line key={m} x1={mx} y1={Y - 6} x2={mx} y2={Y + 6} stroke={INK} strokeOpacity={0.35} />; }) : null}
+              {skip ? null : <text x={x} y={Y + 50} textAnchor="middle" fontFamily={DOC_FONT} fontWeight={700} fontSize={view.ppy < 70 ? 22 : 28} fill={INK} fillOpacity={0.75} letterSpacing="0.06em">{y}</text>}
+            </g>
+          );
+        })}
+        {seen.map((at, i) => <circle key={i} cx={X(at)} cy={Y} r={6} fill={AMBER} />)}
+        <circle cx={fx} cy={Y} r={11} fill={RED} />
+        <circle cx={fx} cy={Y} r={22} fill="none" stroke={RED} strokeOpacity={0.4} />
+        {span ? (() => {
+          const a = X(span.from), b = a + (X(span.to) - a) * ease(clamp(span.k)), by = Y - 70;
+          return (
+            <g opacity={clamp(span.k * 4) * clamp(span.o ?? 1)}>
+              <path d={`M${a},${by + 18} V${by} H${b} V${by + 18}`} fill="none" stroke={AMBER} strokeWidth={3} />
+              <text x={(a + X(span.to)) / 2} y={by - 20} textAnchor="middle" fontFamily={DOC_FONT} fontWeight={800} fontSize={54} fill={AMBER} opacity={clamp((span.k - 0.6) * 3)}>{span.label}</text>
+            </g>
+          );
+        })() : null}
+        {sentences.map((s, i) => {
+          const by = Y + 100 + i * 150, a = X(s.from), m = X(s.from + s.min), M = X(s.from + s.max), e = ease(clamp(s.k));
+          return (
+            <g key={i} opacity={clamp(s.k * 4)}>
+              <rect x={a} y={by} width={(m - a) * e} height={50} fill="none" stroke={RED} strokeWidth={3} />
+              {s.max > s.min ? <rect x={m} y={by} width={Math.max(0, (M - m) * clamp((s.k - 0.5) * 2))} height={50} fill="none" stroke={RED} strokeWidth={2} strokeDasharray="8 8" /> : null}
+              <text x={a} y={by - 14} fontFamily={DOC_FONT} fontWeight={700} fontSize={24} fill="#f4f1ea" letterSpacing="0.08em">{s.label.toUpperCase()}</text>
+              <text x={a} y={by + 82} fontFamily={DOC_FONT} fontWeight={700} fontSize={22} fill={RED} letterSpacing="0.1em" opacity={clamp(s.served)}>SERVED: NO RECORD FOUND</text>
+            </g>
+          );
+        })}
+        {now ? (
+          <g opacity={clamp(now.o)}>
+            <line x1={X(now.at)} y1={Y - 40} x2={X(now.at)} y2={Y + 16} stroke="#f4f1ea" strokeWidth={2} />
+            <text x={X(now.at)} y={Y - 52} textAnchor="end" fontFamily={DOC_FONT} fontWeight={700} fontSize={22} fill="#f4f1ea" letterSpacing="0.1em">{now.label.toUpperCase()}</text>
+          </g>
+        ) : null}
+      </svg>
+      {cards.map((c, i) => {
+        const o = clamp(c.o);
+        if (o <= 0) return null;
+        const x = X(c.at), up = c.up ?? true, left = x - 34 + (c.dx ?? 0);
+        return (
+          <div key={i}>
+            <svg width={1920} height={1080} style={{ position: "absolute", opacity: o }}>
+              <line x1={x} y1={up ? Y - 20 : Y + 20} x2={x} y2={up ? Y - 64 : Y + 74} stroke={c.red ? RED : AMBER} strokeWidth={2} />
+              <circle cx={x} cy={Y} r={8} fill={c.red ? RED : AMBER} />
+            </svg>
+            <div style={{ position: "absolute", left, width: 780, ...(up ? { bottom: 1080 - Y + 70 } : { top: Y + 80 }), opacity: o, transform: `translateY(${(1 - o) * (up ? 12 : -12)}px)`, borderLeft: `3px solid ${c.red ? RED : AMBER}`, padding: "4px 0 4px 26px" }}>
+              <div style={{ ...label, fontSize: 25, color: c.red ? RED : AMBER }}>{c.date}</div>
+              <div style={{ fontFamily: c.quote ? "Georgia, 'Times New Roman', serif" : DOC_FONT, fontStyle: c.quote ? "italic" : "normal", fontWeight: c.quote ? 400 : 700, fontSize: c.quote ? 56 : 62, lineHeight: 1.12, color: "#f4f1ea", marginTop: 8 }}>{c.title}</div>
+              {c.sub ? <div style={{ ...label, fontSize: 21, marginTop: 14, letterSpacing: "0.1em", lineHeight: 1.4 }}>{c.sub}</div> : null}
+            </div>
+          </div>
+        );
+      })}
+      {title ? <div style={{ position: "absolute", left: 0, width: 1920, top: 190, textAlign: "center", opacity: clamp(title.o), fontFamily: DOC_FONT, fontWeight: 700, fontSize: 64, color: "#f4f1ea" }}>{title.text}</div> : null}
+      <Mark text="Illustration · dates as reported" />
+    </Paper>
+  );
+}
+
+/** The 2001 verdict on the owners, set in our type (not the court's page): the court and date, the two names, the charge,
+ *  then the sentence and the fine counting up, then the damages ordered for the families. Each value 0 … 1 brings its part
+ *  in. (The ₱25 million each was a fine: Inquirer and Wikipedia; damages were ₱150,000 a death, ₱100,000 an injury.) */
+export function VerdictCard({ names, charge, years, pesos, damages = 0 }: { names: number; charge: number; years: number; pesos: number; damages?: number }) {
+  const n = Math.round((25_000_000 * ease(clamp(pesos))) / 100_000) * 100_000;
+  return (
+    <Paper push={clamp((names + charge + years + pesos) / 4)}>
+      <div style={{ position: "absolute", left: 220, top: 110, width: 1480 }}>
+        <div style={{ ...label, fontSize: 24, color: AMBER, opacity: clamp(names * 2) }}>Regional Trial Court, Quezon City · 16 March 2001</div>
+        {["Hermilo Ocampo", "Ramon Ng"].map((s, i) => {
+          const o = clamp(names * 2 - 0.4 - i * 0.4);
+          return <div key={s} style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 96, lineHeight: 1.05, color: "#f4f1ea", opacity: o, transform: `translateX(${(1 - o) * -16}px)`, marginTop: i ? 0 : 18 }}>{s}</div>;
+        })}
+        <div style={{ ...label, fontSize: 22, marginTop: 14, opacity: clamp(names * 2 - 1) }}>Westwood Entertainment Co. · board directors and stockholders</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 26, marginTop: 46, opacity: clamp(charge * 2) }}>
+          <div style={{ ...label, fontSize: 30, color: RED, border: `3px solid ${RED}`, padding: "8px 18px 6px", letterSpacing: "0.2em" }}>Guilty</div>
+          <div style={{ fontFamily: DOC_FONT, fontWeight: 600, fontSize: 34, color: INK, lineHeight: 1.2 }}>Reckless imprudence resulting in multiple homicide<br />and multiple serious injuries</div>
+        </div>
+        <div style={{ display: "flex", gap: 120, marginTop: 52 }}>
+          <div style={{ opacity: clamp(years * 3) }}>
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 800, fontSize: 116, lineHeight: 0.9, color: "#f4f1ea" }}>4 years</div>
+            <div style={{ ...label, fontSize: 22, marginTop: 12 }}>In prison</div>
+          </div>
+          <div style={{ opacity: clamp(pesos * 4) }}>
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 800, fontSize: 116, lineHeight: 0.9, color: AMBER }}>₱{n.toLocaleString("en-US")}+</div>
+            <div style={{ ...label, fontSize: 22, marginTop: 12, color: AMBER }}>Fine, each</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "baseline", gap: 28, marginTop: 40, opacity: clamp(damages * 2), transform: `translateY(${(1 - clamp(damages * 2)) * 10}px)` }}>
+          <div style={{ ...label, fontSize: 22 }}>Damages ordered</div>
+          <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 44, color: "#f4f1ea" }}>₱150,000 for each life</div>
+          <div style={{ fontFamily: DOC_FONT, fontWeight: 600, fontSize: 30, color: INK }}>₱100,000 for each injured</div>
+        </div>
+      </div>
+      <Mark text="As reported · The Philippine Star and Philippine Daily Inquirer, 2014" />
+    </Paper>
+  );
+}
+
+/** Pesos drawn to scale as squares (area = amount; ₱25 million is 560 px across at zoom 1), standing on one line, looked
+ *  at by a camera (`cam`: world x, y and zoom) that can dive into a corner to find the small ones. Labels stay readable at
+ *  any zoom. `hollow` 0 … 1 empties a square to a dashed outline (money ordered, never there). `stamp` lands on the first
+ *  square. */
+export type Pesos = { v: number; x: number; value: string; label: string; o: number; hollow?: number; color?: string; head?: string };
+export type MoneyCam = { x: number; y: number; z: number };
+/** A board's camera as a style: the point (x, y) of the 1920×1080 drawing at the frame's centre, zoomed z. */
+export const camStyle = (view?: MoneyCam) => (view ? { transform: `translate(${960 - view.x * view.z}px, ${540 - view.y * view.z}px) scale(${view.z})`, transformOrigin: "0 0" } : {});
+export const pesoSide = (v: number) => 560 * Math.sqrt(v / 25_000_000);
+/** The camera at `t` through keyframes, each move taking `blend` seconds from its `at` (zoom eased in log). */
+export function camBetween(keys: { at: number; cam: MoneyCam }[], t: number, blend = 1.4): MoneyCam {
+  let c = keys[0].cam;
+  for (let i = 1; i < keys.length; i++) {
+    const k = ease(clamp((t - keys[i].at) / blend)), a = c, b = keys[i].cam;
+    if (k <= 0) break;
+    c = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: Math.exp(Math.log(a.z) + (Math.log(b.z) - Math.log(a.z)) * k) };
+  }
+  return c;
+}
+export function MoneyScale({ cam, items, stamp = 0, note }: { cam: MoneyCam; items: Pesos[]; stamp?: number; note: string }) {
+  const SX = (wx: number) => 960 + (wx - cam.x) * cam.z;
+  const base = 540 - cam.y * cam.z;
+  const a = items[0];
+  const sa = pesoSide(a.v) * cam.z, cx = SX(a.x) + sa / 2, cy = base - sa / 2;
+  return (
+    <Paper>
+      <svg width={1920} height={1080} style={{ position: "absolute" }}>
+        <line x1={0} y1={base} x2={1920} y2={base} stroke={INK} strokeOpacity={0.35} strokeWidth={2} />
+        {items.map((it, i) => {
+          const o = clamp(it.o), s = pesoSide(it.v) * cam.z, x0 = SX(it.x), h = clamp(it.hollow ?? 0), col = it.color ?? "#f4f1ea";
+          if (o <= 0 || x0 > 2000 || x0 + s < -80) return null;
+          return <rect key={i} opacity={o} x={x0} y={base - s} width={s} height={s} fill={col} fillOpacity={0.88 * (1 - h)} stroke={col} strokeWidth={2} strokeDasharray={h > 0.5 ? "10 8" : undefined} />;
+        })}
+        {stamp > 0 ? (
+          <g opacity={clamp(stamp * 3)} transform={`rotate(-8 ${cx} ${cy})`}>
+            <rect x={cx - 360} y={cy - 56} width={720} height={112} fill="rgba(13,18,21,0.7)" stroke={RED} strokeWidth={6} />
+            <text x={cx} y={cy + 22} textAnchor="middle" fontFamily={DOC_FONT} fontWeight={800} fontSize={62} letterSpacing="0.14em" fill={RED}>WESTWOOD · BANKRUPT</text>
+          </g>
+        ) : null}
+      </svg>
+      {items.map((it, i) => {
+        const o = clamp(it.o), s = pesoSide(it.v) * cam.z, x0 = SX(it.x);
+        if (o <= 0 || x0 > 1880 || x0 + s < 0) return null;
+        return (
+          <div key={i} style={{ position: "absolute", left: x0, bottom: 1080 - (base - s) + 12, opacity: o, whiteSpace: "nowrap" }}>
+            {it.head ? <div style={{ ...label, fontSize: 20, color: AMBER, marginBottom: 6 }}>{it.head}</div> : null}
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 800, fontSize: s < 60 ? 44 : 56, lineHeight: 1, color: it.color ?? "#f4f1ea" }}>{it.value}</div>
+            <div style={{ ...label, fontSize: 18, marginTop: 6, letterSpacing: "0.1em" }}>{it.label}</div>
+          </div>
+        );
+      })}
+      <Mark text="To scale · area is money" />
+      <div style={{ ...label, position: "absolute", left: 56, bottom: 44, fontSize: 15, color: "rgba(255,255,255,0.45)" }}>{note}</div>
+    </Paper>
+  );
+}
+
+/** The 2014 graft verdict as a roster: nine convicted on the left (each stamped guilty, then their sentence), the four
+ *  acquitted on the right (Alfredo Chua lit: the name lent "for good luck"), then what had become of them by 2014: Macapugay
+ *  retired and de Llamas the city's building official (Philstar), Mamaid and de Llamas still at City Hall (Inquirer); the
+ *  rest share one bracket. `wanted` 0 … 1 swaps Chua's note for the warrant against Renato Diaz (Inquirer). Rivera's first
+ *  name is Renato in Philstar and Gulf News, Donato in the Inquirer; the four acquitted are Philstar's (the Inquirer has three). */
+const CONVICTED: { name: string; role: string; status?: string; lit?: boolean }[] = [
+  { name: "Alfredo Macapugay", role: "Former city engineer", status: "Retired" },
+  { name: "Renato Rivera Jr.", role: "Former city engineering official" },
+  { name: "Edgardo Reyes", role: "Former city engineering official" },
+  { name: "Francisco Itliong", role: "Former city engineering official" },
+  { name: "Feliciano Sagana", role: "Former city engineering official" },
+  { name: "Rolando Mamaid", role: "Former city engineering official", status: "Still at City Hall", lit: true },
+  { name: "Petronillo de Llamas", role: "Former city engineering official", status: "City Hall · building official", lit: true },
+  { name: "Hermilo Ocampo", role: "Westwood · president" },
+  { name: "Ramon Ng", role: "Westwood · director" },
+];
+const ACQUITTED = ["Racquel Ocampo", "Rosita Ku", "Sunny Ku", "Alfredo Chua"];
+/** `view` (optional): a slow camera over the board, the point (x, y) of the 1920×1080 drawing at the centre, zoom z
+ *  (camBetween keys), so a long visit moves from the terms to the acquitted to the statuses instead of holding wide. */
+export function Roster({ rows, guilty, terms, freed, chua, status, wanted = 0, view }: { rows: number; guilty: number; terms: number; freed: number; chua: number; status: number; wanted?: number; view?: MoneyCam }) {
+  const top = 230, step = 64, st = clamp(status * 2), w = clamp(wanted * 2);
+  const cam = camStyle(view);
+  return (
+    <Paper push={view ? 0 : clamp((rows + terms + freed + status) / 4)}>
+      <AbsoluteFill style={cam}>
+      <div style={{ position: "absolute", left: 130, top: 110 }}>
+        <div style={{ ...label, fontSize: 24, color: AMBER }}>Sandiganbayan · Fifth Division · 20 November 2014</div>
+        <div style={{ ...label, fontSize: 18, marginTop: 8 }}>Graft · Republic Act 3019</div>
+      </div>
+      {CONVICTED.map((p, i) => {
+        const o = clamp(rows * 9 * 1.15 - i), g = clamp(guilty * 9 * 1.3 - i), tm = clamp(terms * 9 * 1.3 - i);
+        const bracketed = i >= 1 && i <= 4;
+        return (
+          <div key={p.name} style={{ position: "absolute", left: 130, top: top + i * step, height: step, width: 1180, display: "flex", alignItems: "center", opacity: o, borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 36, color: p.lit && st > 0 ? AMBER : "#f4f1ea", width: 430 }}>{p.name}</div>
+            <div style={{ position: "relative", width: 400, height: step }}>
+              <div style={{ ...label, position: "absolute", top: 22, fontSize: 17, letterSpacing: "0.1em", opacity: p.status || bracketed ? 1 - st : 1 }}>{p.role}</div>
+              {p.status ? <div style={{ ...label, position: "absolute", top: 20, fontSize: 20, letterSpacing: "0.1em", color: p.lit ? AMBER : "#f4f1ea", opacity: st }}>{p.status}</div> : null}
+            </div>
+            <div style={{ ...label, fontSize: 20, color: RED, border: `2px solid ${RED}`, padding: "4px 10px 2px", opacity: g, transform: `scale(${1 + 0.4 * (1 - g)})` }}>Guilty</div>
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 28, color: "#f4f1ea", marginLeft: 30, opacity: tm }}>6 yrs 1 mo – 10 yrs</div>
+          </div>
+        );
+      })}
+      <div style={{ position: "absolute", left: 560, top: top + step + 8, height: 4 * step - 16, width: 380, borderLeft: `3px solid ${INK}`, opacity: st, display: "flex", alignItems: "center", paddingLeft: 22 }}>
+        <div style={{ ...label, fontSize: 20, letterSpacing: "0.1em", color: "#f4f1ea", lineHeight: 1.5 }}>Retired, or could<br />no longer be located</div>
+      </div>
+      <div style={{ position: "absolute", left: 1390, top: top - 4, width: 430, opacity: clamp(freed * 3) }}>
+        <div style={{ ...label, fontSize: 22, color: INK, marginBottom: 14 }}>Acquitted</div>
+        {ACQUITTED.map((n, i) => {
+          const o = clamp(freed * 4 * 1.2 - i), lit = n === "Alfredo Chua" ? clamp(chua * 2) : 0;
+          return <div key={n} style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 36, lineHeight: 1.6, color: lit > 0 ? AMBER : "rgba(244,241,234,0.7)", opacity: o }}>{n}</div>;
+        })}
+        <div style={{ ...label, fontSize: 16, letterSpacing: "0.08em", lineHeight: 1.5, marginTop: 10, opacity: clamp(freed * 3 - 1) }}>The prosecution “failed to present evidence”</div>
+        <div style={{ position: "relative", marginTop: 30 }}>
+          <div style={{ borderLeft: `3px solid ${AMBER}`, paddingLeft: 18, opacity: clamp(chua * 2 - 0.4) * (1 - w) }}>
+            <div style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 30, lineHeight: 1.3, color: "#f4f1ea" }}>Named in Westwood in 1990 because his name would be “good luck”</div>
+            <div style={{ ...label, fontSize: 14, marginTop: 10 }}>Court of Appeals, 2005</div>
+          </div>
+          <div style={{ position: "absolute", top: 0, left: 0, width: 430, borderLeft: `3px solid ${RED}`, paddingLeft: 18, opacity: w, transform: `translateY(${(1 - w) * 10}px)` }}>
+            <div style={{ ...label, fontSize: 18, color: RED, letterSpacing: "0.16em" }}>Warrant of arrest</div>
+            <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 36, color: "#f4f1ea", marginTop: 8 }}>Renato Diaz</div>
+            <div style={{ ...label, fontSize: 16, marginTop: 6, letterSpacing: "0.1em" }}>Engineer · at large</div>
+          </div>
+        </div>
+      </div>
+      </AbsoluteFill>
+      <Mark text="Names as reported · The Philippine Star, 21 November 2014 · Philippine Daily Inquirer, 20 and 24 November 2014" />
+    </Paper>
+  );
+}
+
+/** Someone's own words in their own language, set beside them over a real photo (on the right, the photo darkened behind
+ *  them), each line arriving at its `at` (seconds into the shot). The translation is in the captions. */
+export function SaidBeside({ t, kicker, lines }: { t: number; kicker: string; lines: { text: string; at: number }[] }) {
+  const o = clamp((t - lines[0].at + 0.8) / 0.8);
+  return (
+    <AbsoluteFill>
+      <AbsoluteFill style={{ background: "linear-gradient(270deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.78) 40%, rgba(0,0,0,0) 66%)", opacity: o }} />
+      <div style={{ position: "absolute", right: 120, top: 240, width: 760, opacity: o }}>
+        <div style={{ ...label, fontSize: 20, color: "rgba(255,255,255,0.6)", marginBottom: 30 }}>{kicker}</div>
+        {lines.map((l) => {
+          const a = clamp((t - l.at) / 0.6);
+          return <div key={l.text} style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 54, lineHeight: 1.3, color: "#f4f1ea", opacity: a, transform: `translateY(${(1 - a) * 10}px)`, marginBottom: 18 }}>{l.text}</div>;
+        })}
+      </div>
+    </AbsoluteFill>
+  );
+}
+
+/** A question left on screen: typed slowly on black, in the speaker's language, with who asked it. */
+export function Asked({ k, text, who, fade = 0 }: { k: number; text: string; who: string; fade?: number }) {
+  const shown = text.slice(0, Math.round(text.length * clamp(k)));
+  return (
+    <AbsoluteFill style={{ background: "#07080a", alignItems: "center", justifyContent: "center", opacity: 1 - clamp(fade) }}>
+      <div style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 92, color: "#f4f1ea", marginTop: -80 }}>“{shown}{shown.length < text.length ? "" : "”"}</div>
+      <div style={{ ...label, fontSize: 24, marginTop: 36, opacity: clamp(k * 1.5 - 0.5) }}>{who}</div>
+    </AbsoluteFill>
+  );
+}
+
+// ── Chapter 7: the empty building ────────────────────────────────────────────────────────────────────
+
+/** The year over the reconstruction of the street (top right, clear of the mark and the captions), changing as the shot
+ *  moves through the years. */
+export function YearStamp({ year, place = "Timog Avenue", o = 1 }: { year: string; place?: string; o?: number }) {
+  return (
+    <div style={{ position: "absolute", right: 70, top: 46, textAlign: "right", opacity: clamp(o) }}>
+      <div style={{ ...label, fontSize: 18, color: "rgba(255,255,255,0.55)" }}>{place}</div>
+      <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 74, lineHeight: 1, color: "#f2efe8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>{year}</div>
+    </div>
+  );
+}
+
+/** Words spoken to the dead, in the speaker's language, one phrase at a time (`at`, seconds into the shot), each warming
+ *  up like a lamp coming on; who said it below. The translation is in the captions. */
+export function Prayer({ t, phrases, who }: { t: number; phrases: { text: string; at: number }[]; who: string }) {
+  return (
+    <AbsoluteFill style={{ background: "radial-gradient(ellipse at 50% 46%, #17130e 0%, #060505 70%)", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginTop: -60 }}>
+        {phrases.map((p) => {
+          const a = clamp((t - p.at) / 0.9);
+          return (
+            <div key={p.text} style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontStyle: "italic", fontSize: 84, lineHeight: 1.3, color: `rgba(244,233,214,${0.15 + 0.85 * a})`, textShadow: `0 0 ${40 * a}px rgba(255,190,110,${0.45 * a})`, opacity: clamp(a * 3) }}>{p.text}</div>
+          );
+        })}
+      </div>
+      <div style={{ ...label, position: "absolute", bottom: 300, fontSize: 22, opacity: clamp((t - phrases[0].at - 0.6) / 0.8) }}>{who}</div>
+    </AbsoluteFill>
+  );
+}
+
+/** The night's clock, top right (the style guide's recurring timestamps): the day small, the time big, and a hedge under
+ *  (hedges like "≈" live in the time itself; the sources' spread goes in the description). `t` is the part's clock; it fades in at `from` and out at `to`. */
+export function ClockStamp({ t, from, to, day, time }: { t: number; from: number; to: number; day: string; time: string }) {
+  const o = clamp((t - from) / 0.6) * (1 - clamp((t - (to - 0.6)) / 0.6));
+  if (o <= 0) return null;
+  return (
+    <div style={{ position: "absolute", right: 70, top: 46, textAlign: "right", opacity: o, textShadow: "0 2px 14px rgba(0,0,0,0.85)" }}>
+      <div style={{ ...label, fontSize: 18, color: "rgba(255,255,255,0.6)" }}>{day}</div>
+      <div style={{ fontFamily: DOC_FONT, fontWeight: 700, fontSize: 64, lineHeight: 1, color: "#f2efe8", marginTop: 6, fontVariantNumeric: "tabular-nums" }}>{time}</div>
+    </div>
   );
 }

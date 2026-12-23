@@ -1,0 +1,134 @@
+[
+  {
+    "id": "bare-man",
+    "note": "the grey body alone, as in MakeHuman's own render",
+    "macros": {
+      "gender": 1,
+      "age": 0.5,
+      "muscle": 0.5,
+      "weight": 0.5
+    }
+  },
+  {
+    "id": "soldier",
+    "macros": {
+      "gender": 1,
+      "age": 0.45,
+      "muscle": 0.75,
+      "weight": 0.55,
+      "height": 0.6
+    },
+    "hair": "short04",
+    "clothes": [
+      "drednicolson_short-tail_camo_tee",
+      "elvs_jeans_straight_leg",
+      "mrgreaterthan_m1_helmet",
+      "shoes02"
+    ]
+  },
+  {
+    "id": "rescuer",
+    "macros": {
+      "gender": 1,
+      "age": 0.55,
+      "muscle": 0.6,
+      "weight": 0.6
+    },
+    "hair": "short02",
+    "clothes": [
+      "male_casualsuit02",
+      "shoes02"
+    ]
+  },
+  {
+    "id": "guard",
+    "macros": {
+      "gender": 1,
+      "age": 0.6,
+      "muscle": 0.55,
+      "weight": 0.7,
+      "height": 0.55
+    },
+    "clothes": [
+      "male_elegantsuit01",
+      "mindfront_patrol_cap",
+      "shoes01"
+    ]
+  },
+  {
+    "id": "dj",
+    "macros": {
+      "gender": 1,
+      "age": 0.4,
+      "muscle": 0.45,
+      "weight": 0.45
+    },
+    "hair": "short03",
+    "clothes": [
+      "elvs_male_logo_tshirt1",
+      "punkduck_male_classic_jeans",
+      "punkduck_wireless_headset",
+      "shoes01"
+    ]
+  },
+  {
+    "id": "clubber-woman",
+    "macros": {
+      "gender": 0,
+      "age": 0.35,
+      "muscle": 0.4,
+      "weight": 0.45
+    },
+    "hair": "long01",
+    "clothes": [
+      "elvs_ladies_tank1",
+      "punkduck_female_tight_jeans",
+      "shoes03"
+    ]
+  },
+  {
+    "id": "clubber-man",
+    "macros": {
+      "gender": 1,
+      "age": 0.35,
+      "muscle": 0.5,
+      "weight": 0.5
+    },
+    "hair": "short01",
+    "clothes": [
+      "elvs_male_tankshirt1",
+      "elvs_jeans_straight_leg",
+      "shoes01"
+    ]
+  },
+  {
+    "id": "student-woman",
+    "macros": {
+      "gender": 0,
+      "age": 0.48,
+      "muscle": 0.4,
+      "weight": 0.55,
+      "height": 0.4
+    },
+    "hair": "ponytail01",
+    "clothes": [
+      "female_casualsuit01",
+      "shoes03"
+    ]
+  },
+  {
+    "id": "older-man",
+    "macros": {
+      "gender": 1,
+      "age": 0.85,
+      "muscle": 0.4,
+      "weight": 0.7,
+      "height": 0.45
+    },
+    "hair": "short02",
+    "clothes": [
+      "male_casualsuit02",
+      "shoes01"
+    ]
+  }
+]

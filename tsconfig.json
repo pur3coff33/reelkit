@@ -12,5 +12,6 @@
     "types": ["node"],
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "apps", "remotion.config.ts"]
+  "include": ["src", "apps", "remotion.config.ts"],
+  "exclude": ["apps/ozone/retired"]
 }

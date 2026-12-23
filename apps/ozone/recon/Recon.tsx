@@ -1,9 +1,11 @@
 // Draws a reconstruction pose into the frame. One Club (one WebGL context) per render tab, shared by every shot, so
 // crossfades and cuts never pile up contexts; each shot copies the drawn frame into its own 2D canvas.
-import { useLayoutEffect, useRef } from "react";
-import { AbsoluteFill, useVideoConfig } from "remotion";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, staticFile, useVideoConfig } from "remotion";
+import { loadPeople, peopleLoaded } from "./crowd";
 import { Club, type Pose } from "./scene";
 
+const JOINTED = process.env.REMOTION_FIGURES === "jointed";
 let shared: Club | null = null;
 function club(width: number, height: number) {
   if (!shared) shared = new Club(document.createElement("canvas"), width, height);
@@ -13,7 +15,16 @@ function club(width: number, height: number) {
 export function Recon({ pose }: { pose: Pose }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const { width, height } = useVideoConfig();
+  // The people are MakeHuman bodies (out/people/*.glb, people/build.py): the frame waits until they are loaded.
+  // REMOTION_FIGURES=jointed draws the old jointed figures instead (to compare, or if the .glb files are missing).
+  const [ready, setReady] = useState(() => JOINTED || peopleLoaded());
+  const [handle] = useState(() => (JOINTED || peopleLoaded() ? null : delayRender("MakeHuman people")));
+  useEffect(() => {
+    if (!ready) loadPeople((id) => staticFile(`out/people/${id}.glb`)).then(() => setReady(true));
+    else if (handle !== null) continueRender(handle);
+  }, [ready, handle]);
   useLayoutEffect(() => {
+    if (!ready) return;
     const c = club(width, height);
     c.draw(pose);
     ref.current!.getContext("2d")!.drawImage(c.renderer.domElement, 0, 0, width, height);

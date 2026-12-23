@@ -3,18 +3,9 @@
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { FONT, beatFrame, type VoiceLine } from "./base";
 import { pop } from "./motion";
+import { wordTimes } from "./wordTimes";
 
-/** When each word starts within a line, spread by length (longer words take longer to say). */
-export function wordTimes(words: string[], seconds: number): number[] {
-  const weights = words.map((w) => w.replace(/[*…,.]/g, "").length + 2);
-  const total = weights.reduce((a, b) => a + b, 0);
-  let t = 0;
-  return weights.map((w) => {
-    const at = t;
-    t += (w / total) * seconds * 0.9;
-    return at;
-  });
-}
+export { wordTimes };
 
 export function Captions(props: {
   lines: VoiceLine[];

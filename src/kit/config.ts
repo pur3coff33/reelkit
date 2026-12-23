@@ -9,6 +9,10 @@ export type VoiceLine = {
   beat: number;
   /** This line's speaking speed, instead of `voice.speed` (0.85 slow and heavy … 1.15 punchy). */
   speed?: number;
+  /** For the API narrator only (src/kit/voice/gemini.ts); Kokoro ignores it. `say`: what the narrator reads instead of
+   *  `text`: the same words with delivery marks (`<short pause>`, `<long pause>`, `<breath>`, CAPITALS to stress a word).
+   *  `style`: a short delivery note for this line ("hushed"), added to the narrator's own. */
+  narration?: { say?: string; style?: string };
 };
 
 export type ReelConfig = {

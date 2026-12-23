@@ -38,7 +38,9 @@ async function main() {
         await (await import("./kit/capture/record")).captureAll(mod, { only: flag("only"), peek: flags.includes("--peek") });
         break;
       case "voice":
-        if (mod.voice) await mod.voice(flags);
+        // --narrator <name>: the API narrator (src/kit/voice/gemini.ts), once the script is final; a dry run without --go.
+        if (flag("narrator")) await (await import("./kit/voice/narrator")).narrate(mod.config, flag("narrator")!, { go: flags.includes("--go"), final: flags.includes("--final"), only: flag("only")?.split(","), as: flag("as"), style: flag("style"), rpm: flag("rpm") ? Number(flag("rpm")) : undefined, groups: flag("groups"), model: flag("model") });
+        else if (mod.voice) await mod.voice(flags);
         else await (await import("./kit/voice/kokoro")).voice(mod.config, flag("voice"));
         break;
       case "music":

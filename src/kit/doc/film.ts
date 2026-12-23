@@ -1,6 +1,6 @@
 // A documentary laid out as shots end to end, and the arithmetic its components share: which shots are on screen,
 // slow moves over a photo, a map's projection, and captions timed from the voice. Pure, so it's tested without a render.
-import { wordTimes } from "../remotion/Captions";
+import { wordTimes } from "../remotion/wordTimes";
 
 /** [x, y, zoom]: the point of the image (0–1 across and down) held at the frame's centre, and how far in (1 = just covers). */
 export type Move = { from: [number, number, number]; to: [number, number, number] };

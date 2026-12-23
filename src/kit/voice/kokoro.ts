@@ -158,7 +158,7 @@ export async function phonemesOf(text: string, lang: "en" | "en-us") {
 }
 
 /** Seconds until the speech really ends (Kokoro leaves a little silence at the end). */
-function trimmedLength(samples: Float32Array, rate: number) {
+export function trimmedLength(samples: Float32Array, rate: number) {
   let end = samples.length - 1;
   while (end > 0 && Math.abs(samples[end]) < 0.01) end--;
   return Math.min(samples.length, end + Math.round(rate * 0.05)) / rate;

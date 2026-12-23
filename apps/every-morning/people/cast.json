@@ -1,0 +1,689 @@
+[
+ {
+  "id": "mother",
+  "macros": {
+   "age": 0.52,
+   "weight": 0.5
+  },
+  "skin": "young_asian_female",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes02",
+  "hair": "braid01",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {
+   "mouth-corner-puller": 0.18
+  },
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    44
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -44
+   ],
+   [
+    "lowerarm_l",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ],
+   [
+    "lowerarm_r",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ]
+  ],
+  "head": 26,
+  "points": 3000000
+ },
+ {
+  "id": "mother-asleep",
+  "like": "mother",
+  "face": {
+   "mouth-corner-puller": 0.18,
+   "eye-left-closure": 1,
+   "eye-right-closure": 1
+  },
+  "same": true
+ },
+ {
+  "id": "mother-smile",
+  "like": "mother",
+  "same": true,
+  "face": {
+   "mouth-corner-puller": 0.95,
+   "eye-left-slit": 0.25,
+   "eye-right-slit": 0.25
+  }
+ },
+ {
+  "id": "mother-holding",
+  "like": "mother",
+  "pose": [
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -34
+   ],
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    26
+   ],
+   [
+    "neck_01",
+    [
+     0,
+     1,
+     0
+    ],
+    10
+   ],
+   [
+    "head",
+    [
+     0,
+     1,
+     0
+    ],
+    12
+   ],
+   [
+    "head",
+    [
+     1,
+     0,
+     0
+    ],
+    14
+   ],
+   [
+    "head",
+    [
+     0,
+     0,
+     1
+    ],
+    22
+   ],
+   [
+    "thigh_l",
+    [
+     1,
+     0,
+     0
+    ],
+    -8
+   ],
+   [
+    "calf_l",
+    [
+     1,
+     0,
+     0
+    ],
+    12
+   ],
+   [
+    "index_01_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "index_02_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "middle_01_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "middle_02_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "ring_01_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "ring_02_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "pinky_01_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ],
+   [
+    "pinky_02_l",
+    [
+     0,
+     1,
+     0
+    ],
+    28
+   ]
+  ],
+  "head": 8,
+  "points": 2000000
+ },
+ {
+  "id": "child",
+  "macros": {
+   "age": 0.1,
+   "weight": 0.5,
+   "cupsize": 0,
+   "height": 0.5
+  },
+  "skin": "young_asian_female",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes01",
+  "hair": "bob02",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5
+  },
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    34
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    48
+   ],
+   [
+    "lowerarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    52
+   ],
+   [
+    "head",
+    [
+     1,
+     0,
+     0
+    ],
+    -16
+   ],
+   [
+    "head",
+    [
+     0,
+     0,
+     1
+    ],
+    -24
+   ],
+   [
+    "index_01_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "index_02_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "middle_01_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "middle_02_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "ring_01_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "ring_02_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "pinky_01_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ],
+   [
+    "pinky_02_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -24
+   ]
+  ],
+  "head": 24,
+  "points": 2600000,
+  "shape": {
+   "head/head-round": 0.5,
+   "head/head-fat-incr": 0.25,
+   "forehead/forehead-scale-vert-incr": 0.35,
+   "chin/chin-height-decr": 0.5,
+   "chin/chin-bones-decr": 0.4,
+   "nose/nose-scale-vert-decr": 0.45,
+   "nose/nose-scale-horiz-decr": 0.3,
+   "nose/nose-scale-depth-decr": 0.35,
+   "mouth/mouth-scale-horiz-decr": 0.4,
+   "eyes/l-eye-scale-incr": 0.75,
+   "eyes/l-eye-trans-down": 0.25,
+   "cheek/l-cheek-volume-incr": 0.65,
+   "cheek/l-cheek-bones-decr": 0.4,
+   "eyes/r-eye-scale-incr": 0.75,
+   "eyes/r-eye-trans-down": 0.25,
+   "cheek/r-cheek-volume-incr": 0.65,
+   "cheek/r-cheek-bones-decr": 0.4,
+   "eyebrows/eyebrows-angle-down": 0.8
+  }
+ },
+ {
+  "id": "child-asleep",
+  "like": "child",
+  "same": true,
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5,
+   "eye-left-closure": 1,
+   "eye-right-closure": 1
+  }
+ },
+ {
+  "id": "child-open",
+  "like": "child",
+  "same": true,
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5,
+   "mouth-open": 0.34
+  }
+ },
+ {
+  "id": "stranger-a",
+  "macros": {
+   "gender": 1,
+   "age": 0.5,
+   "height": 0.5,
+   "muscle": 0.5
+  },
+  "skin": "young_asian_male",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes02",
+  "hair": "short02",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {},
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    44
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -44
+   ],
+   [
+    "lowerarm_l",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ],
+   [
+    "lowerarm_r",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ]
+  ],
+  "head": 4,
+  "points": 900000
+ },
+ {
+  "id": "stranger-b",
+  "macros": {
+   "gender": 1,
+   "age": 0.65,
+   "height": 0.42,
+   "muscle": 0.45,
+   "weight": 0.6
+  },
+  "skin": "middleage_asian_male",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes02",
+  "hair": "short04",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {},
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    44
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -44
+   ],
+   [
+    "lowerarm_l",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ],
+   [
+    "lowerarm_r",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ]
+  ],
+  "head": 4,
+  "points": 900000
+ },
+ {
+  "id": "stranger-c",
+  "macros": {
+   "gender": 0,
+   "age": 0.5,
+   "height": 0.5,
+   "weight": 0.42
+  },
+  "skin": "young_asian_female",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes02",
+  "hair": "ponytail01",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {},
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    44
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -44
+   ],
+   [
+    "lowerarm_l",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ],
+   [
+    "lowerarm_r",
+    [
+     1,
+     0,
+     0
+    ],
+    -12
+   ]
+  ],
+  "head": 4,
+  "points": 900000
+ },
+ {
+  "id": "child-rest",
+  "macros": {
+   "age": 0.1,
+   "weight": 0.5,
+   "cupsize": 0,
+   "height": 0.5
+  },
+  "skin": "young_asian_female",
+  "brows": "eyebrow001",
+  "lashes": "eyelashes01",
+  "hair": "bob02",
+  "clothes": [
+   "toigo_basic_tucked_t-shirt",
+   "elvs_jeans_straight_leg",
+   "shoes03"
+  ],
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5
+  },
+  "pose": [
+   [
+    "upperarm_l",
+    [
+     0,
+     1,
+     0
+    ],
+    44
+   ],
+   [
+    "upperarm_r",
+    [
+     0,
+     1,
+     0
+    ],
+    -44
+   ],
+   [
+    "head",
+    [
+     1,
+     0,
+     0
+    ],
+    -8
+   ]
+  ],
+  "head": 24,
+  "points": 2600000,
+  "shape": {
+   "head/head-round": 0.5,
+   "head/head-fat-incr": 0.25,
+   "forehead/forehead-scale-vert-incr": 0.35,
+   "chin/chin-height-decr": 0.5,
+   "chin/chin-bones-decr": 0.4,
+   "nose/nose-scale-vert-decr": 0.45,
+   "nose/nose-scale-horiz-decr": 0.3,
+   "nose/nose-scale-depth-decr": 0.35,
+   "mouth/mouth-scale-horiz-decr": 0.4,
+   "eyes/l-eye-scale-incr": 0.75,
+   "eyes/l-eye-trans-down": 0.25,
+   "cheek/l-cheek-volume-incr": 0.65,
+   "cheek/l-cheek-bones-decr": 0.4,
+   "eyes/r-eye-scale-incr": 0.75,
+   "eyes/r-eye-trans-down": 0.25,
+   "cheek/r-cheek-volume-incr": 0.65,
+   "cheek/r-cheek-bones-decr": 0.4,
+   "eyebrows/eyebrows-angle-down": 0.8
+  }
+ },
+ {
+  "id": "child-rest-asleep",
+  "like": "child-rest",
+  "same": true,
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5,
+   "eye-left-closure": 1,
+   "eye-right-closure": 1
+  }
+ },
+ {
+  "id": "child-rest-open",
+  "like": "child-rest",
+  "same": true,
+  "face": {
+   "eyebrows-left-inner-up": 0.5,
+   "eyebrows-right-inner-up": 0.5,
+   "mouth-open": 0.34
+  }
+ }
+]

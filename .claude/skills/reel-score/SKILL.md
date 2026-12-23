@@ -61,6 +61,9 @@ about −25, bass −25, texture −40 or lower. `master()` keeps the low end mo
 4. Left/right correlation 0.3–0.8, balance within 1.5 dB; folded to mono it should lose no more than ~2 dB.
 5. Spectrogram (`showspectrumpic`): sections start where written, a clean end.
 6. Tell the person it was checked by measurement, not by ear, give them an MP3, and offer 2–3 concrete changes.
+7. Measurements only rule out faults. The user's ear approves the score, heard under the picture in the film's
+   finished sample, before it goes across the whole film. Sound effects are not part of the score: keep them few
+   (the `reel-documentary` skill).
 
 ## Sources
 

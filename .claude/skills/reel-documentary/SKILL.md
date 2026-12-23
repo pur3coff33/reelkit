@@ -1,14 +1,51 @@
 ---
 name: reel-documentary
-description: Use when making, planning or improving a documentary-style video in reelkit (LEMMiNO-like, research first, real photos or footage, narration), when the user names a real event, disaster, mystery or history topic to "document", or when a documentary's story, pictures, voice or music feels flat, generic, stiff or like a list of facts.
+description: Use when making, planning or improving a documentary-style video in reelkit (research first, real photos or footage, narration, reconstructions), when the user names a real event, disaster, mystery or history topic to "document", or when a documentary's story, pictures, voice, sound or music feels flat, generic, stiff, fake or like a list of facts.
 ---
 
 # reel-documentary
 
 A documentary here is a **story told with evidence**: research first, then a story angle the user picks, then a script
-where every claim is sourced, then real pictures treated creatively, quiet graphics for what no camera caught, a
-narrator with feeling, and a score that follows the story. Worked example: `apps/pinatubo` (kit: `src/kit/doc`).
-CLAUDE.md's Documentaries section has the API details; this skill is the method.
+where every claim is sourced, then real pictures treated creatively, a voice the user chose by ear, and sound and music
+that serve the story without drawing attention. Worked example: `apps/pinatubo` (kit: `src/kit/doc`).
+`src/kit/doc/CLAUDE.md` has the kit's API details; this skill is the method. This skill is the one source for
+documentary rules: where another note disagrees, this one wins, and fix the other note.
+
+## Quality first (2026-12-11, after Ozone was dropped)
+
+*Ozone, 1996* took two weeks, passed every test and every measurement, and the user dropped it on first watch: the voice
+was "weird, too AI", the sound effects "weird", "and many more". Nobody had heard the real voice and effects until the
+18-minute film was finished. So:
+
+- **A finished sample before the whole film.** After the script and the voice pick, build 30–60 s at final quality:
+  the final voice, effects, music and picture at full frame rate, from the film's hardest stretch (the event, not the
+  title). The user watches it and says yes before anything else is built. Repeat for every new technique.
+- **Claude can't hear.** LUFS, pitch spread, stills and silent previews check levels, not quality. The user's ears and
+  eyes decide the voice, the sound and the look.
+- **Short films first** (3–8 min) until a sample at that standard has passed. Then go longer.
+- **Play to what holds up.** Lean on what looks and sounds real (real photos, footage, maps, the real record). Give the
+  weakest element (today: CPU-drawn 3D figures with motion written in code) short, covered moments, never long
+  silent stretches where it carries the screen alone.
+- **The style guide is guidance, never tests.** Tests check facts, sources and timing, not runtime percentages or the
+  number of silent holds.
+
+## House style: TrageDiaries (the user's benchmark, studied 2026-12-03)
+
+Read `style-guide.md` once per film. Take the storytelling from it, not its measurements: TrageDiaries' polish comes
+from licensed cinematic music and professional animation, which we don't match by copying their proportions.
+
+- **Event first, and the event carries most of the film**, minute by minute, on a few big clock times. Setup is only
+  the people and the decisions that set the trap; aftermath and blame short.
+- **A chain of decisions by named people:** every beat is someone choosing, then what it caused.
+- **Suspense in the narration:** a time-stamped cold open, foreshadowing, reversals, a withheld "But why?", a late twist.
+  Few numbers. Sources stay in `sources.ts` and the description, not in the rhythm of the lines.
+- **Silence where the picture can carry it**: short holds after key lines; a long silent re-enactment only if the
+  sample showed the picture holds up for that long.
+- **Pictures:** real footage and photos wherever they exist; maps with routes; reconstructions only where nothing real
+  exists, and only in a style the sample passed. Real people as photos with a name card the first time.
+- **Little text on screen:** no burned-in captions (an `.srt` for YouTube instead), subtitles only to translate; chapter
+  titles, key clock times, first-time name cards and one opening disclaimer. Credits live in the description.
+- **Ending:** a short verdict or both sides, rhetorical questions, the memorial.
 
 ## The workflow
 
@@ -16,15 +53,17 @@ CLAUDE.md's Documentaries section has the API details; this skill is the method.
 |---|---|---|---|
 | 1 | Research | `facts.ts`: sources (primary first) and facts quoted from them, disagreements in `note` | read the sources yourself; never fill numbers from memory |
 | 2 | **Story angles** | 2–3 pitches (template below) | **the user picks one** before any script |
-| 3 | Script | `script.ts`: lines with `facts`, per-line `speed`, captions with digits | `checkFacts` + number test pass |
-| 4 | Media | `media.ts` with rights; `npm run fetch -- <app>` | look at every picture (tile a contact sheet) |
-| 5 | Shots | `shots.ts`: beats → shots, one visual idea per shot | `<app>-look` stills read |
-| 6 | Voice | `npm run voice`, then `npx tsx apps/<app>/layout.ts` | lines fit; no rushing |
-| 7 | Music | `music.ts`: cue sheet + effects + compressed voice | limiter ≤ 3 dB |
-| 8 | Render | `render` → `export` (`encode: "doc"`) | −14 LUFS, frames tiled and read |
-| 9 | Post | `post.md`: captions, products, what's real vs drawn, sources, credits | every CC BY credit pasted |
+| 3 | Script | `script.ts`: lines with `facts`, per-line `speed`, captions with digits | `checkFacts` + number test pass; the user reads it |
+| 4 | **Voice pick** | one paragraph of the script, raw, in 2–3 voices | **the user picks by ear** |
+| 5 | Media | `media.ts` with rights; `npm run fetch -- <app>` | look at every picture (tile a contact sheet) |
+| 6 | **Sample** | 30–60 s of the hardest stretch at final quality | **the user watches and says yes** |
+| 7 | Shots | `shots.ts`: beats → shots, one visual idea per shot | `<app>-look` stills read |
+| 8 | Voice | the chosen voice reads the final script; `npx tsx apps/<app>/layout.ts` | lines fit; no rushing |
+| 9 | Music + sound | `music.ts`: cue sheet, few effects, lightly processed voice | limiter ≤ 3 dB |
+| 10 | Render | `render` → `export` (`encode: "doc"`) | −14 LUFS, frames tiled and read |
+| 11 | Post | `post.md`: captions, products, what's real vs drawn, sources, credits | every CC BY credit pasted |
 
-## Storytelling (the step that matters most)
+## Storytelling
 
 A chronological list of dated facts is not a story ("June 9… June 12… June 15…" was rejected). Pitch each angle as:
 
@@ -60,31 +99,48 @@ Treat every photo; a still that only sits there is a missed shot.
 
 Build a "to build" treatment into `src/kit/doc` the first time a film needs it, then update this table.
 
-What no camera caught: **doc graphics, never low-poly** (rejected as "too cartoonish"). `MapCard` (zones in km, a
-storm moving along its real track, a spreading plume), `HeightChart` (to scale, a counter riding the top). Label
+What no camera caught: doc graphics (`MapCard`, `HeightChart`) first. **Never low-poly** ("too cartoonish"). 3D
+reconstructions (Ozone's clay rooms, MakeHuman bodies) only in a style a sample passed, in short shots. Label
 anything drawn as illustrative in `post.md`.
 
 ## Voice
 
-The user is happy with tuned Kokoro; don't push ElevenLabs. Feeling comes from: a speed per line (≈0.82 for the dead,
-≈1.08 for urgency, ≈0.9 for weight), `…` and `—` for pauses, the hardest line alone ("Hundreds died."). Choose the voice
-by measuring pitch spread within lines across a few voices (`voice --voice x`); bm_fable measured liveliest male.
-Compress the narration (−22 dBFS, 3:1) in `music.ts`. English narration.
+- **The user picks the voice by ear** from 2–3 raw readings of the same paragraph: a Gemini voice (stock or custom),
+  ElevenLabs, or a recorded human. Kokoro is for drafts. Never pick by measurement. The Gemini custom voice
+  `theoddiefiles` was "weird, too AI" on Ozone: offer it only alongside others.
+- **Long natural takes.** Let the narrator read a scene straight through and keep its own pauses; cut takes apart only
+  at scene breaks. Cutting lines out of a take and re-spacing them on our timeline breaks the reader's rhythm.
+- **Light processing.** Gentle compression (about −22 dBFS, 2:1), a high-pass near 70 Hz, nothing else: no reverb, no
+  per-line peak limiting, no top-end cut. Over-processing makes a synthetic voice sound more synthetic.
+- **Delivery:** restrained but alive. No blanket mood note ("unhurried and understated" read flat); a pause where a
+  sentence turns, a few per minute. Kokoro drafts: speed per line (≈0.82 for the dead, ≈1.08 for urgency), `…` and `—`.
+- English narration.
 
 ## Music and sound
 
-A **cue sheet**, never one track looping: one royalty-free cue per act (drone for the calm, climbing pulse for the
-warning, climax on the impact after a beat of silence, mournful for the aftermath, a lift for the resolution). Level
-each by loudness capped by its peaks; cross over ~1.2 s, cut hard on the impact; pull the music almost to nothing under
-the saddest line. Master at −18 LUFS (export makes −14). Credit every CC BY track. Effects: `music/sfx`,
-`whatif/campsound` (or CC0 Freesound with a key).
+- **A cue sheet**, never one track looping: one cue per act (drone for the calm, a climbing pulse for the warning, a
+  beat of silence before the impact, mournful for the aftermath, a lift for the resolution). Level each by loudness
+  capped by its peaks; cross over ~1.2 s, cut hard on the impact; pull the music almost to nothing under the saddest
+  line. Master at −18 LUFS (export makes −14). Credit every CC BY track.
+- **Few effects, each for something on screen.** Real recordings only, and only where the picture shows the thing
+  making the sound and it matters (a door, a siren, the fire). No trailer hits (timpani, bass-drum hits, crashes, reverse
+  swells, heartbeats) unless the user asks. No effects placed automatically from movement (a footstep per step), no
+  looped crowd laughter. When in doubt, leave it out: silence and the score carry more.
+- The user hears the effects in the sample before they go across the film.
 
 ## Common mistakes
 
 | Mistake | Fix |
 |---|---|
+| The user first hears the voice and effects in the finished film (Ozone) | A final-quality sample, approved, before building the rest |
+| Voice chosen by pitch measurements; a designed voice nobody auditioned against others | The user picks by ear from 2–3 raw readings |
+| Voice squashed: hard compression, per-line limiting, reverb, band cuts | Gentle compression and a high-pass only |
+| Many effects, trailer hits, footsteps from the animation | Few effects, each tied to something on screen |
+| Style metrics as tests (night ≥ 50%, three 45–75 s silent holds) | Tests for facts and timing only; style is judged on the sample |
+| Long silent stretches on 3D figures | Short reconstruction shots; real material carries the long holds |
 | Script written before an angle was chosen | Pitch angles, wait for the pick |
-| Ten numbers in a minute | One per beat; cut the rest or show them |
+| Ten numbers in a minute | Few numbers, each where it hits; the rest in the description |
+| A paper-trail film around the event (Ozone v1: the fire was 12% of the runtime) | The event itself gets most of the film |
 | Squeezing voice/pauses/shots to hit "60 s" | Length is a guide; let the layout set it |
 | Low-poly or cartoon reconstructions | Maps, diagrams, treated photos |
 | One music track under everything | Cue sheet per act |

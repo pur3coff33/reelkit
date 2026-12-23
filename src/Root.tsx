@@ -1,6 +1,7 @@
 // Every app's reel, registered for Remotion. Each renders with its own app folder as the public dir
 // (npm run render -- <app>), so a composition's staticFile("out/…") reads that app's pipeline output.
 import { Composition, staticFile } from "remotion";
+import { BrandCover, BrandProfile } from "../apps/brand/Brand";
 import { CallmaskReel, loadLato, type CallmaskData } from "../apps/callmask/Reel";
 import { config as callmask } from "../apps/callmask/reel.config";
 import { FixtmanReel, loadFixtmanFonts, type FixtmanData } from "../apps/fixtman/Reel";
@@ -65,6 +66,10 @@ import { CosmicEggReel, STILLS as EGG_STILLS } from "../apps/cosmic-egg/Reel";
 import { config as cosmicEgg } from "../apps/cosmic-egg/reel.config";
 import { MOCKS as EGG_MOCKS, MOCK_STILLS as EGG_MOCK_STILLS } from "../apps/cosmic-egg/mocks";
 import { MIX as EGG_MIX, MIX_STILLS as EGG_MIX_STILLS } from "../apps/cosmic-egg/mix";
+import { STILLS as GREEN_STILLS, YourGreenReel } from "../apps/your-green/Reel";
+import { config as yourGreen } from "../apps/your-green/reel.config";
+import { STILLS as EDGE_STILLS, EdgeOfSelfReel } from "../apps/edge-of-self/Reel";
+import { config as edgeOfSelf } from "../apps/edge-of-self/reel.config";
 import { config as saf44 } from "../apps/saf44/reel.config";
 import { MOCK_STILLS as MIDDLE_MOCKS, MiddleReel, REVIEW_STILLS as MIDDLE_REVIEW, STILLS as MIDDLE_STILLS, loadMiddle } from "../apps/middle/Reel";
 import { config as middle } from "../apps/middle/reel.config";
@@ -75,6 +80,12 @@ import { config as pinatubo } from "../apps/pinatubo/reel.config";
 import { FILMS as OZONE_FILMS } from "../apps/ozone/films";
 import { BOARDS as OZONE_BOARDS, OzoneBoards, loadOzone } from "../apps/ozone/Mock";
 import { PartFilm as OzonePart } from "../apps/ozone/PartFilm";
+import { OzoneThumb } from "../apps/ozone/Thumbnail";
+import { MOCK_FRAMES as OZONE_MOCK_FRAMES, PhotoMocks as OzonePhotoMocks } from "../apps/ozone/PhotoMocks";
+import { FigureMock as OzoneFigureMock } from "../apps/ozone/FigureMock";
+import { OddiIntro } from "../apps/oddifiles/Intro";
+import { INTRO as ODDI_INTRO } from "../apps/oddifiles/cases";
+import { OddiCover, OddiProfile } from "../apps/oddifiles/Brand";
 import { ORDER as OZONE_PARTS } from "../apps/ozone/parts";
 import { config as ozone } from "../apps/ozone/reel.config";
 
@@ -305,13 +316,36 @@ export function Root() {
       <Composition id="cosmic-egg-contact" component={CosmicEggReel} width={cosmicEgg.width} height={cosmicEgg.height} fps={cosmicEgg.fps} durationInFrames={EGG_STILLS.length} defaultProps={{ at: EGG_STILLS }} calculateMetadata={async () => (await loadLookFonts(), {})} />
       <Composition id="cosmic-egg-mocks" component={(p: { at?: number[] }) => <LookFilm film={EGG_MOCKS} {...p} />} width={1080} height={1920} fps={30} durationInFrames={EGG_MOCK_STILLS.length} defaultProps={{ at: EGG_MOCK_STILLS }} calculateMetadata={async () => (await loadLookFonts(), {})} />
       <Composition id="cosmic-egg-mix" component={(p: { at?: number[] }) => <LookFilm film={EGG_MIX} {...p} />} width={1080} height={1920} fps={30} durationInFrames={EGG_MIX_STILLS.length} defaultProps={{ at: EGG_MIX_STILLS }} calculateMetadata={async () => (await loadLookFonts(), {})} />
+      {/* Your Green: what if your green is my red? Quicker stills: apps/your-green/index.tsx. */}
+      <Composition id="your-green" component={YourGreenReel} width={yourGreen.width} height={yourGreen.height} fps={yourGreen.fps} durationInFrames={yourGreen.seconds * yourGreen.fps} defaultProps={{ step: 1 }} calculateMetadata={async () => (await loadLookFonts(), {})} />
+      <Composition id="your-green-contact" component={YourGreenReel} width={yourGreen.width} height={yourGreen.height} fps={yourGreen.fps} durationInFrames={GREEN_STILLS.length} defaultProps={{ at: GREEN_STILLS }} calculateMetadata={async () => (await loadLookFonts(), {})} />
+      {/* The Edge of Your Self: eleven psychedelic worlds exploding into one another. Quicker stills: apps/edge-of-self/index.tsx. */}
+      <Composition id="edge-of-self" component={EdgeOfSelfReel} width={edgeOfSelf.width} height={edgeOfSelf.height} fps={edgeOfSelf.fps} durationInFrames={Math.round(edgeOfSelf.seconds * edgeOfSelf.fps)} defaultProps={{ step: 1 }} calculateMetadata={async () => (await loadLookFonts(), {})} />
+      <Composition id="edge-of-self-contact" component={EdgeOfSelfReel} width={edgeOfSelf.width} height={edgeOfSelf.height} fps={edgeOfSelf.fps} durationInFrames={EDGE_STILLS.length} defaultProps={{ at: EDGE_STILLS }} calculateMetadata={async () => (await loadLookFonts(), {})} />
+      {/* PureCoffee page art (apps/brand): profile picture and cover, as stills. */}
+      <Composition id="brand-profile" component={BrandProfile} width={1080} height={1080} fps={30} durationInFrames={1} />
+      <Composition id="brand-cover" component={BrandCover} width={1640} height={924} fps={30} durationInFrames={1} calculateMetadata={async () => (await loadLookFonts(), {})} />
       {/* Pinatubo, 1991: the first documentary (src/kit/doc). The look renders one still per shot, for review. */}
       <Composition id="pinatubo" component={PinatuboReel} width={pinatubo.width} height={pinatubo.height} fps={pinatubo.fps} durationInFrames={pinatubo.seconds * pinatubo.fps} defaultProps={{ media: {} }} calculateMetadata={async () => ({ props: await loadPinatubo() })} />
       <Composition id="pinatubo-look" component={PinatuboReel} width={pinatubo.width} height={pinatubo.height} fps={pinatubo.fps} durationInFrames={PINATUBO_LOOK.length} defaultProps={{ media: {}, at: PINATUBO_LOOK }} calculateMetadata={async ({ props }) => ({ props: { ...props, ...(await loadPinatubo()) } })} />
       {/* Ozone, 1996 (long-form documentary, made in parts: apps/ozone/parts.ts). Boards: one still per look. */}
+      <Composition id="ozone-thumb" component={OzoneThumb} width={ozone.width} height={ozone.height} fps={ozone.fps} durationInFrames={3} calculateMetadata={async () => ({ props: await loadOzone() })} />
       <Composition id="ozone-boards" component={OzoneBoards} width={ozone.width} height={ozone.height} fps={ozone.fps} durationInFrames={OZONE_BOARDS.length} calculateMetadata={async () => ({ props: await loadOzone() })} />
+      {/* TheOddiFiles channel intro (apps/oddifiles): make it with `npx tsx apps/oddifiles/make.ts`. */}
+      <Composition id="oddi-intro" component={OddiIntro} width={1920} height={1080} fps={30} durationInFrames={Math.round(ODDI_INTRO.seconds * 30)} />
+      {/* Its channel art (apps/oddifiles/Brand.tsx): stills, rendered with `npx remotion still`. */}
+      <Composition id="oddi-profile" component={OddiProfile} width={800} height={800} fps={30} durationInFrames={1} />
+      <Composition id="oddi-cover" component={OddiCover} width={2560} height={1440} fps={30} durationInFrames={1} />
+      {/* Photo treatment mocks (DepthPhoto: hand-drawn depth, four looks on three press photos), for the user's pick. */}
+      {/* The person, three ways (throwaway mock, 2026-12-04). */}
+      <Composition id="ozone-figure-mock" component={OzoneFigureMock} width={1920} height={1080} fps={30} durationInFrames={3} />
+      <Composition id="ozone-photo-mocks" component={OzonePhotoMocks} width={1920} height={1080} fps={30} durationInFrames={OZONE_MOCK_FRAMES} />
       {OZONE_PARTS.map((id) => (
         <Composition key={id} id={`ozone-part-${id}`} component={OzonePart} width={ozone.width} height={ozone.height} fps={ozone.fps} durationInFrames={Math.ceil(OZONE_FILMS[id].layout.seconds * ozone.fps)} defaultProps={{ id }} calculateMetadata={async () => ({ props: { ...(await loadOzone()), id } })} />
+      ))}
+      {/* Every 15th frame of a part (2 a second): a quick preview with the part's sound muxed on, or a contact sheet. */}
+      {OZONE_PARTS.map((id) => (
+        <Composition key={`${id}-contact`} id={`ozone-part-${id}-contact`} component={OzonePart} width={ozone.width} height={ozone.height} fps={ozone.fps} durationInFrames={Math.ceil((OZONE_FILMS[id].layout.seconds * ozone.fps) / 15)} defaultProps={{ id, step: 15 }} calculateMetadata={async () => ({ props: { ...(await loadOzone()), id, step: 15 } })} />
       ))}
       <Composition id="middle" component={MiddleReel} width={middle.width} height={middle.height} fps={middle.fps} durationInFrames={middle.seconds * middle.fps} defaultProps={{ step: 1 }} calculateMetadata={async () => ({ props: { spoken: await loadMiddle() } })} />
       <Composition id="middle-contact" component={MiddleReel} width={middle.width} height={middle.height} fps={middle.fps} durationInFrames={MIDDLE_STILLS.length} defaultProps={{ at: MIDDLE_STILLS }} calculateMetadata={async ({ props }) => ({ props: { ...props, spoken: await loadMiddle() } })} />

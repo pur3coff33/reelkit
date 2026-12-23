@@ -1,0 +1,111 @@
+// Generates the Filipino Taglish voice-over in ONE Gemini TTS request (`warm`, Manila bilingual male, main model),
+// splits it cleanly into 8 per-shot WAVs, applies light vocal polish (80 Hz high-pass + gentle 2:1 compression),
+// and writes apps/moto-belt/layout.gen.ts with exact shot timings derived from the spoken durations.
+// Run: npx tsx apps/moto-belt/voice.ts
+import { execFileSync } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import ff from "ffmpeg-static";
+import { parseWav } from "../../src/kit/music/sampler";
+import { apiKey, floatWav, paceOf, speak, wordsOf } from "../../src/kit/voice/gemini";
+import type { Narrator } from "../../src/kit/voice/narrators";
+import { joinedText, splitTake } from "../../src/kit/voice/split";
+
+const NARRATOR: Narrator = {
+  provider: "gemini",
+  voice: "voice_z4ymenhlj9m7", // "clear": bilingual young Filipino male, relaxed and conversational
+  model: "gemini-3.8-flash-tts",
+  style: "brisk, energetic short-form video narrator, natural Manila Tagalog, quick pace, short pauses",
+};
+
+export const LINES = [
+  { id: "hook", text: "Kapag pinabayaan mo ang parteng ito ng scooter mo, bigla ka na lang titigil sa gitna ng kalsada." },
+  { id: "belt", text: "Sa ilalim ng takip na ito, may isang goma na nagdudugtong sa makina at sa gulong. Ito ang drive belt." },
+  { id: "cvt", text: "Pagpihit mo ng gas, tumatalsik palabas ang mga flyball. Umaakyat ang belt sa pulley, at bumibilis ang takbo mo." },
+  { id: "wear", text: "Pero sa bawat kilometro, umiinit at napupudpod ang belt. Numinipis ito, tapos unti-unting nagkaka-crack ang mga ngipin." },
+  { id: "snap", text: "Hanggang isang araw, habang umaarangkada ka, bigla na lang itong mapuputol." },
+  { id: "dead", text: "Umaandar pa ang makina, pero wala nang lakas na umaabot sa gulong. Kahit pigain mo ang gas, hindi ka na aandar." },
+  { id: "fix", text: "Kaya kapag dumudulas na ang arangkada, ipasilip mo na agad. Kadalasan, pinapalitan ang belt kada twenty-four thousand kilometers." },
+  { id: "push", text: "Mas magaan magpalit ng belt, kaysa magtulak ng motor pauwi." },
+] as const;
+
+async function main() {
+  const outDir = "apps/moto-belt/out/voice";
+  mkdirSync(outDir, { recursive: true });
+
+  const texts = LINES.map((l) => l.text);
+  const wordCounts = texts.map((t) => wordsOf(t).length);
+  console.log(`Sending 1 Gemini TTS request (${NARRATOR.model}, voice=${NARRATOR.voice}, ${LINES.length} lines, ${wordCounts.reduce((a, b) => a + b, 0)} words)...`);
+
+  const rawWav = await speak(NARRATOR, apiKey(), joinedText(texts), NARRATOR.style);
+  writeFileSync(`${outDir}/full-raw.wav`, rawWav);
+
+  const w = parseWav(rawWav);
+  const x = w.channels[0];
+  const cuts = splitTake(x, w.rate, wordCounts);
+  if (!cuts) {
+    throw new Error(`splitTake could not cleanly cut the ${LINES.length} lines (saved full-raw.wav for inspection)`);
+  }
+
+  // Build exact shot layout derived from actual voice line durations
+  const LEAD = 0.25;
+  /** Silence after each line; the belt snaps in the hole after "mapuputol". */
+  const GAPS: Record<string, number> = { hook: 0.35, belt: 0.3, cvt: 0.3, wear: 0.35, snap: 1.7, dead: 0.35, fix: 0.45 };
+  const TAIL = 1.9;
+  let cursor = LEAD;
+
+  const entries: { id: string; file: string; voiceAt: number; voiceDur: number; from: number; to: number }[] = [];
+
+  for (let i = 0; i < LINES.length; i++) {
+    const { id, text } = LINES[i];
+    const GAP = GAPS[id] ?? 0.3;
+    const { from: s0, to: s1 } = cuts[i];
+    const slice = x.slice(s0, s1);
+    const dur = slice.length / w.rate;
+    const rawFile = `${outDir}/${id}-raw.wav`;
+    const cleanFile = `${outDir}/${id}.wav`;
+    writeFileSync(rawFile, floatWav(slice, w.rate));
+
+    // Light vocal polish per src/kit/voice/CLAUDE.md: high-pass 80 Hz + gentle 2:1 compression, no reverb or band cuts
+    execFileSync(ff as unknown as string, [
+      "-y", "-loglevel", "error", "-i", rawFile,
+      "-af", "highpass=f=80,acompressor=threshold=-22dB:ratio=2:attack=15:release=140:makeup=3",
+      "-ar", "48000", "-ac", "1",
+      cleanFile,
+    ]);
+
+    const p = paceOf(text, dur);
+    console.log(`  ${id}: ${dur.toFixed(2)} s (${p.words} w, ${p.wps.toFixed(2)} w/s${p.flag ? " FLAG:" + p.flag : ""})`);
+
+    const shotFrom = i === 0 ? 0 : Number((cursor - 0.14).toFixed(3));
+    const voiceAt = Number(cursor.toFixed(3));
+    const shotTo = Number((cursor + dur + (i === LINES.length - 1 ? TAIL : GAP - 0.14)).toFixed(3));
+    entries.push({
+      id,
+      file: `out/voice/${id}.wav`,
+      voiceAt,
+      voiceDur: Number(dur.toFixed(3)),
+      from: shotFrom,
+      to: shotTo,
+    });
+    cursor += dur + GAP;
+  }
+
+  // Ensure exact continuity between shots
+  for (let i = 0; i < entries.length - 1; i++) {
+    entries[i].to = entries[i + 1].from;
+  }
+  const totalSeconds = Math.ceil(entries[entries.length - 1].to * 2) / 2;
+  entries[entries.length - 1].to = totalSeconds;
+
+  const gen = `// Auto-generated by apps/moto-belt/voice.ts from actual Gemini TTS Taglish takes.
+export const SECONDS = ${totalSeconds};
+export const VOICE_TRACKS = ${JSON.stringify(entries, null, 2)} as const;
+`;
+  writeFileSync("apps/moto-belt/layout.gen.ts", gen);
+  console.log(`Wrote apps/moto-belt/layout.gen.ts (total ${totalSeconds} s)`);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

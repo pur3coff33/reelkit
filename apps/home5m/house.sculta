@@ -1,0 +1,110 @@
+# 5M-peso modern tropical 2-storey on a 10 x 15 m lot. Metres, Z up, front faces -y. World: lot x -5..5, y -7.5..7.5.
+# House is 6 m wide (local x -3..3) shifted to world x -4.5..1.5; carport 3 m on its right (world x 1.5..4.5).
+# Nothing here is coplanar with a neighbour (door, windows and slab edges are recessed or overlap on purpose):
+# that was the flicker in v1.
+HX = -1.5
+
+# ---------- window helpers (front faces -y at y0; side faces +-x at x0 with s = +1 or -1) ----------
+def pocketF(cx, cz, w, h, y0) = box(w, 0.5, h, at=(cx + HX, y0, cz))
+def frameF(cx, cz, w, h, y0) = union([box(w, 0.1, h, at=(cx + HX, y0 + 0.08, cz)) | cut(box(w - 0.12, 0.5, h - 0.12), at=(cx + HX, y0 + 0.08, cz)), box(0.05, 0.1, h - 0.1, at=(cx + HX, y0 + 0.08, cz))])
+def glassF(cx, cz, w, h, y0) = box(w - 0.1, 0.02, h - 0.1, at=(cx + HX, y0 + 0.1, cz))
+def innerF(cx, cz, w, h, y0) = box(w - 0.1, 0.02, h - 0.1, at=(cx + HX, y0 + 0.22, cz))
+def sillF(cx, cz, w, h, y0) = box(w + 0.24, 0.22, 0.06, at=(cx + HX, y0 - 0.08, cz - h / 2 - 0.02))
+
+def pocketS(s, cy, cz, w, h) = box(0.5, w, h, at=(HX + s * 3, cy, cz))
+def frameS(s, cy, cz, w, h) = union([box(0.1, w, h, at=(HX + s * 3 - s * 0.08, cy, cz)) | cut(box(0.5, w - 0.12, h - 0.12), at=(HX + s * 3 - s * 0.08, cy, cz)), box(0.1, 0.05, h - 0.1, at=(HX + s * 3 - s * 0.08, cy, cz))])
+def glassS(s, cy, cz, w, h) = box(0.02, w - 0.1, h - 0.1, at=(HX + s * 3 - s * 0.1, cy, cz))
+def innerS(s, cy, cz, w, h) = box(0.02, w - 0.1, h - 0.1, at=(HX + s * 3 - s * 0.22, cy, cz))
+def sillS(s, cy, cz, w, h) = box(0.22, w + 0.24, 0.06, at=(HX + s * 3 + s * 0.08, cy, cz - h / 2 - 0.02))
+
+# window tables: (cx, cz, w, h) front gf/uf, (s, cy, cz, w, h) sides
+FG = [(2.1, 1.7, 0.9, 1.2)]
+FU = [(-1.0, 4.7, 3.0, 1.6), (2.0, 4.7, 1.0, 1.2)]
+SDG = [(1, -1.0, 1.6, 1.4, 1.1), (1, 2.0, 1.6, 1.4, 1.1), (-1, -1.0, 1.6, 1.4, 1.1), (-1, 2.0, 1.6, 1.4, 1.1)]
+SDU = [(1, 1.0, 4.7, 1.2, 1.1), (1, 3.4, 4.7, 1.2, 1.1), (-1, 1.0, 4.7, 1.2, 1.1), (-1, 3.4, 4.7, 1.2, 1.1)]
+SD = SDG + SDU
+
+# ---------- body ----------
+plinth = box(6.1, 9.1, 0.35, at=(HX, 0, 0.175)) | mat("plinth", color=(0.30, 0.31, 0.32), roughness=0.9)
+
+gf = box(6, 9, 3, at=(HX, 0, 1.5))
+  | cut(box(2.2, 0.5, 2.4), at=(-1.5 + HX, -4.5, 1.0))
+  | cut(box(1.4, 1.0, 2.5), at=(0.9 + HX, -4.5, 1.25))
+  | cut([pocketF(cx, cz, w, h, -4.5) for (cx, cz, w, h) in FG])
+  | cut([pocketS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SDG])
+  | mat("plaster", color=(0.93, 0.91, 0.86), roughness=0.9)
+
+uf = box(6, 6, 3, at=(HX, 1.5, 4.5))
+  | cut([pocketF(cx, cz, w, h, -1.5) for (cx, cz, w, h) in FU])
+  | cut([pocketS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SDU])
+  | mat("plaster", color=(0.93, 0.91, 0.86), roughness=0.9)
+
+slab = box(6.6, 9.6, 0.25, at=(HX, 0, 3.0)) | mat("slab", color=(0.86, 0.85, 0.82), roughness=0.9)
+roofbase = box(6.6, 6.8, 0.28, at=(HX, 1.5, 6.14)) | mat("fascia", color=(0.90, 0.89, 0.86), roughness=0.85)
+roofcap = box(6.2, 6.4, 0.07, at=(HX, 1.5, 6.315)) | mat("roof", color=(0.16, 0.17, 0.19), metallic=0.5, roughness=0.45)
+
+# ---------- openings: frames, glass, interior, sills ----------
+frames = union([frameF(cx, cz, w, h, -4.5) for (cx, cz, w, h) in FG] + [frameF(cx, cz, w, h, -1.5) for (cx, cz, w, h) in FU] + [frameS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SD] + [frameF(-1.5, 1.1, 2.2, 2.2, -4.5)]) | mat("frame", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.4)
+glass = union([glassF(cx, cz, w, h, -4.5) for (cx, cz, w, h) in FG] + [glassF(cx, cz, w, h, -1.5) for (cx, cz, w, h) in FU] + [glassS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SD] + [glassF(-1.5, 1.1, 2.2, 2.2, -4.5)]) | mat("glass", color=(0.6, 0.78, 0.88, 0.25), alpha=0.25, metallic=0.9, roughness=0.03, double_sided=true)
+interior = union([innerF(cx, cz, w, h, -4.5) for (cx, cz, w, h) in FG] + [innerF(cx, cz, w, h, -1.5) for (cx, cz, w, h) in FU] + [innerS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SD] + [innerF(-1.5, 1.1, 2.2, 2.2, -4.5)]) | mat("interior", color=(0.06, 0.07, 0.09), roughness=0.9)
+sills = union([sillF(cx, cz, w, h, -4.5) for (cx, cz, w, h) in FG] + [sillF(cx, cz, w, h, -1.5) for (cx, cz, w, h) in FU] + [sillS(s, cy, cz, w, h) for (s, cy, cz, w, h) in SD]) | mat("concrete", color=(0.78, 0.77, 0.74), roughness=0.9)
+
+# ---------- front door in a recessed porch ----------
+door = box(1.0, 0.06, 2.1, at=(0.9 + HX, -4.07, 1.05)) | mat("door", color=(0.55, 0.36, 0.20), roughness=0.55)
+doorframe = box(1.2, 0.12, 2.3, at=(0.9 + HX, -4.06, 1.15)) | cut(box(1.0, 0.5, 2.1), at=(0.9 + HX, -4.06, 1.05)) | mat("frame", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.4)
+handle = box(0.03, 0.05, 0.3, at=(0.9 + HX + 0.38, -4.13, 1.05)) | mat("steel", color=(0.75, 0.76, 0.78), metallic=1.0, roughness=0.25)
+porchlamp = sphere(0.1, segs=16, at=(0.9 + HX, -4.15, 2.45)) | mat("lamp", color=(1, 0.88, 0.6), emissive=(1.0, 0.78, 0.4), emissive_strength=3.0)
+threshold = box(1.6, 0.9, 0.08, at=(0.9 + HX, -4.45, 0.04)) | mat("concrete", color=(0.78, 0.77, 0.74), roughness=0.9)
+step = box(1.8, 0.4, 0.16, at=(0.9 + HX, -4.85, 0.08)) | mat("concrete", color=(0.78, 0.77, 0.74), roughness=0.9)
+sliderstep = box(2.5, 0.5, 0.06, at=(-1.5 + HX, -4.7, 0.03)) | mat("concrete", color=(0.78, 0.77, 0.74), roughness=0.9)
+
+# ---------- timber slat screen on the upper front (19 slats, 10 cm wide, 22 cm pitch) ----------
+slats = [box(0.1, 0.1, 2.8, at=(HX - 2.85 + 0.22 * i, -1.65, 4.5)) for i in range(18)] | mat("timber", color=(0.60, 0.38, 0.20), roughness=0.65)
+slatrails = [box(4.0, 0.12, 0.08, at=(HX - 0.95, -1.65, z)) for z in [3.12, 5.88]] | mat("frame", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.4)
+
+# ---------- terrace over the front: floor tiles, steel and glass balustrade, an air-con unit ----------
+terrace = box(6.0, 3.0, 0.03, at=(HX, -3.05, 3.14)) | mat("tile", color=(0.62, 0.60, 0.57), roughness=0.7)
+SIDEP = [(-3.1, -3.7), (-3.1, -2.7), (-3.1, -1.7), (3.1, -3.7), (3.1, -2.7), (3.1, -1.7)]
+SIDEG = [(-3.1, -4.1), (-3.1, -3.2), (-3.1, -2.3), (3.1, -4.1), (3.1, -3.2), (3.1, -2.3)]
+railposts = [box(0.05, 0.05, 1.0, at=(HX - 3.1 + 0.97 * i, -4.7, 3.625)) for i in range(7)] + [box(0.05, 0.05, 1.0, at=(HX + sx, y, 3.625)) for (sx, y) in SIDEP] | mat("steel", color=(0.75, 0.76, 0.78), metallic=1.0, roughness=0.3)
+railtop = union([box(6.25, 0.06, 0.04, at=(HX, -4.7, 4.14)), box(0.06, 3.1, 0.04, at=(HX - 3.1, -3.2, 4.14)), box(0.06, 3.1, 0.04, at=(HX + 3.1, -3.2, 4.14))]) | mat("steel", color=(0.75, 0.76, 0.78), metallic=1.0, roughness=0.3)
+railglass = union([box(0.9, 0.012, 0.85, at=(HX - 2.62 + 0.97 * i, -4.7, 3.63)) for i in range(6)] + [box(0.012, 0.9, 0.85, at=(HX + sx, y, 3.63)) for (sx, y) in SIDEG]) | mat("glass", color=(0.6, 0.78, 0.88, 0.25), alpha=0.25, metallic=0.9, roughness=0.03, double_sided=true)
+ac = box(0.85, 0.32, 0.6, at=(HX + 2.3, -1.85, 3.46)) | bevel(all, 0.02) | mat("appliance", color=(0.92, 0.93, 0.94), roughness=0.5)
+
+# ---------- carport ----------
+carslab = box(3.1, 5.9, 0.2, at=(3.35, -4.45, 2.9)) | mat("fascia", color=(0.90, 0.89, 0.86), roughness=0.85)
+carcap = box(2.9, 5.7, 0.05, at=(3.35, -4.45, 3.025)) | mat("roof", color=(0.16, 0.17, 0.19), metallic=0.5, roughness=0.45)
+carposts = [box(0.12, 0.12, 2.8, at=(4.4, y, 1.4)) for y in [-7.1, -3.0]] | mat("steel", color=(0.18, 0.19, 0.21), metallic=0.8, roughness=0.4)
+carlamp = sphere(0.09, segs=16, at=(3.35, -2.0, 2.78)) | mat("lamp", color=(1, 0.88, 0.6), emissive=(1.0, 0.78, 0.4), emissive_strength=3.0)
+
+# ---------- lot: lawn, drive, path, kerb, road ----------
+lawn = box(10, 15, 0.2, at=(0, 0, -0.1)) | mat("grass", color=(0.34, 0.58, 0.26), roughness=0.95)
+drive = box(3.0, 6.0, 0.05, at=(3.0, -4.5, 0.025)) | mat("concrete", color=(0.72, 0.72, 0.70), roughness=0.9)
+apron = box(3.0, 1.2, 0.04, at=(3.0, -8.1, 0.02)) | mat("concrete", color=(0.72, 0.72, 0.70), roughness=0.9)
+pavers = [box(0.9, 0.5, 0.04, at=(0.9 + HX, -5.35 - 0.8 * i, 0.02)) for i in range(3)] | mat("pavers", color=(0.80, 0.74, 0.66), roughness=0.9)
+sidewalk = box(14, 1.2, 0.14, at=(0, -8.1, -0.07)) | mat("concrete", color=(0.76, 0.76, 0.74), roughness=0.9)
+kerb = box(14, 0.2, 0.2, at=(0, -8.8, -0.05)) | mat("kerb", color=(0.82, 0.82, 0.80), roughness=0.9)
+road = box(30, 7, 0.1, at=(0, -12.4, -0.15)) | mat("asphalt", color=(0.36, 0.36, 0.38), roughness=0.95)
+roadline = [box(1.6, 0.14, 0.01, at=(-9 + 3.2 * i, -12.4, -0.095)) for i in range(6)] | mat("line", color=(0.92, 0.90, 0.80), roughness=0.9)
+
+# ---------- boundary walls, front fence with pillars and metal rails ----------
+sidewalls = union([box(0.18, 15, 1.8, at=(-5, 0, 0.9)), box(0.18, 15, 1.8, at=(5, 0, 0.9)), box(10, 0.18, 1.8, at=(0, 7.5, 0.9))]) | mat("perimeter", color=(0.90, 0.88, 0.83), roughness=0.9)
+coping = union([box(0.28, 15.1, 0.07, at=(-5, 0, 1.835)), box(0.28, 15.1, 0.07, at=(5, 0, 1.835)), box(10.1, 0.28, 0.07, at=(0, 7.5, 1.835))]) | mat("slab", color=(0.86, 0.85, 0.82), roughness=0.9)
+fencewall = union([box(3.9, 0.16, 0.55, at=(-3.05, -7.4, 0.275)), box(1.2, 0.16, 0.55, at=(0.85, -7.4, 0.275))]) | mat("perimeter", color=(0.90, 0.88, 0.83), roughness=0.9)
+pillars = union([box(0.34, 0.34, 1.6, at=(x, -7.4, 0.8)) for x in [-4.85, -1.1, -0.1, 1.5, 4.5]]) | mat("plinth", color=(0.30, 0.31, 0.32), roughness=0.9)
+pillarcaps = union([box(0.42, 0.42, 0.06, at=(x, -7.4, 1.63)) for x in [-4.85, -1.1, -0.1, 1.5, 4.5]]) | mat("slab", color=(0.86, 0.85, 0.82), roughness=0.9)
+fencebars = [box(0.025, 0.025, 0.95, at=(-4.6 + 0.14 * i, -7.4, 1.025)) for i in range(25)] + [box(0.025, 0.025, 0.95, at=(0.05 + 0.14 * i, -7.4, 1.025)) for i in range(9)] | mat("gate", color=(0.10, 0.10, 0.11), metallic=0.7, roughness=0.4)
+FR = [(-3.05, 3.9, 0.6), (-3.05, 3.9, 1.5), (0.85, 1.2, 0.6), (0.85, 1.2, 1.5)]
+fencerails = [box(w, 0.03, 0.04, at=(cx, -7.4, z)) for (cx, w, z) in FR] | mat("gate", color=(0.10, 0.10, 0.11), metallic=0.7, roughness=0.4)
+
+# ---------- planting: hedge, shrubs, two trees, a palm ----------
+def ball(x, y, z, r) = icosphere(r, subdiv=2) | scale(1.15, 1.0, 0.95) | move(x, y, z)
+hedge = union([ball(-4.68, -6.9 + 0.42 * i, 0.45, 0.34) for i in range(6)]) | smooth(60) | mat("hedge", color=(0.20, 0.45, 0.22), roughness=0.95)
+shrubs = union([ball(-4.0 + 0.8 * i, -5.0, 0.36 + 0.06 * rand(i, 3), 0.3 + 0.1 * rand(i, 4)) for i in range(4)]) | smooth(60) | mat("shrub", color=(0.28, 0.52, 0.24), roughness=0.95)
+bed = box(3.0, 0.6, 0.12, at=(-3.0, -5.0, 0.06)) | mat("soil", color=(0.28, 0.20, 0.14), roughness=1.0)
+def crown(x, y, z, s) = union([icosphere(s * (0.5 + 0.35 * rand(i, 1)), subdiv=2) | move(x + s * (rand(i, 2) - 0.5) * 1.5, y + s * (rand(i, 3) - 0.5) * 1.5, z + s * (rand(i, 4) - 0.3) * 1.1) for i in range(10)]) | smooth(60)
+crowns = union([crown(-3.6, 5.2, 4.2, 1.6), crown(3.8, 5.8, 3.4, 1.3)]) | mat("leaf", color=(0.22, 0.50, 0.24), roughness=0.95)
+trunks = union([cone(0.22, 0.14, 3.2, at=(-3.6, 5.2, 1.6)), cone(0.18, 0.12, 2.6, at=(3.8, 5.8, 1.3))]) | mat("trunk", color=(0.40, 0.29, 0.20), roughness=0.95)
+palmtrunk = cone(0.14, 0.09, 3.4, at=(-3.9, -6.3, 1.7)) | mat("trunk", color=(0.45, 0.36, 0.26), roughness=0.95)
+def frond(i) = extrude2d([(0, 0), (0.25, 0.14), (1.0, 0.11), (1.65, 0.02), (1.0, -0.11), (0.25, -0.14)], -0.012, 0.012) | rot(0, 18 + 12 * rand(i, 5), 360 * i / 9 + 14 * rand(i, 6)) | move(-3.9, -6.3, 3.35)
+palmleaves = union([frond(i) for i in range(9)]) | mat("palm", color=(0.18, 0.46, 0.20), roughness=0.9, double_sided=true)

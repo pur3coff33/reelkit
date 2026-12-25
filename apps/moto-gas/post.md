@@ -25,7 +25,6 @@ Search these on Shopee, Lazada or Amazon; add your own links.
 - The tests were on **cars, in the United States**, not on scooters in the Philippines. Follow your own manual.
 - Fuel that is too low in octane for an engine can knock. If the manual asks for 95, use 95 or higher.
 - "2 hanggang 4 na porsiyento" is a long-term loss from deposits. On a 5.5 litre tank it is about 110–220 ml: less than a 250 ml glass.
-- The voice is AI-generated (Gemini TTS). Turn on the platform's AI label if it asks.
 
 ## Sources
 

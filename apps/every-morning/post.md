@@ -24,6 +24,5 @@
   Derek Parfit's *Reasons and Persons* (1984). The film doesn't say whether she's the same person, and philosophers disagree.
 - "Five thousand trips" is about 250 working days × 2 trips × 10 years.
 - Sleep doesn't take you apart. The film only asks the question, so don't post it as a fact about sleep. It may worry small children.
-- Both voices are AI (Gemini). Tick the platform's AI label if it asks.
 - There's one bright burst of light at about 2.5 seconds.
 - Picture and score are original. The people are built from MakeHuman models; the instruments are samples from VSCO 2 Community Edition (CC0).

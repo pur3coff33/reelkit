@@ -26,7 +26,6 @@ Search these on Shopee, Lazada or Amazon; add your own links.
 - "Halos doble": gas inside an engine peaks at about 2,200–2,500 °C for an instant; lava is about 800–1,200 °C. The metal itself stays far cooler, because the heat is carried away.
 - "Gixxer 155" is air-cooled, "Gixxer 250" is oil-cooled. Other markets and years can differ: check your manual.
 - Never open a hot radiator: it is under pressure and can scald you.
-- The voice is AI-generated (Gemini TTS). Turn on the platform's AI label if it asks.
 
 ## Sources
 

@@ -28,7 +28,6 @@
   few seconds. The leaf on screen is grey. Some people will see turquoise, or very little, and colour-blind viewers may
   see something else. It works best full screen with the brightness up.
 - It isn't proof that people see colours differently. It only shows that a colour can be made by the viewer.
-- The narrator is an AI voice (Gemini). Tick the platform's AI label if it asks.
 - There are seven bright bursts of light. They're seconds apart, not strobing, but light-sensitive viewers may want a
   warning.
 - Picture and score are original. The instruments are samples from VSCO 2 Community Edition (CC0).

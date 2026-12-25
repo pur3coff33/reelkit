@@ -27,7 +27,6 @@ Search these on Shopee, Lazada or Amazon; add your own links.
 - **Loud pipes**: the Romanian study tested how far away a motorcycle can be heard inside a moving car. Beyond about 15 metres behind, it could not be heard, whatever the muffler. The setting in the film is not Romania.
 - "15 minuto" is the US NIOSH limit for 100 dBA a day without ear protection.
 - The motorcycles and the car are stand-ins, not the vehicles in any case or study.
-- The voice is AI-generated (Gemini TTS). Turn on the platform's AI label if it asks.
 
 ## Sources
 

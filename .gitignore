@@ -1,6 +1,11 @@
 node_modules/
 apps/*/out/
 .state/
+# clip projects: only clips.json and the post notes are kept
+clips/*/source/
+clips/*/work/
+clips/*/out/
+__pycache__/
 
 # brainstorm notes and plans stay local
 .superpowers/

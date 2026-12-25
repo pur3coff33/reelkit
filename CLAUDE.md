@@ -160,6 +160,51 @@ apps/<app>/             one folder per app (see kopit for a full example)
 8. `npm run reel -- <app>`. Review by pulling frames: `ffmpeg -i out/<app>-9x16.mp4 -vf "select=…,tile=6x2"` and reading
    the image. Check the length (≤ the config's seconds) and loudness (`-af ebur128=peak=true`).
 
+## Clips from long videos (`npm run clip`)
+
+Cuts a podcast, stream or hearing into 9:16 shorts (about a minute) with word-by-word captions. Separate from the reel
+pipeline: a clip project is `clips/<name>/`, not an app. `clips.json` and the post notes `<id>.md` are kept in git;
+`source/` (the video), `work/` (audio, transcript, frames, .ass) and `out/` are gitignored. Code in `src/clip/`.
+
+One-time setup (Python 3.10+): `python -m pip install --user -r src/clip/requirements.txt` (yt-dlp, faster-whisper).
+`REELKIT_PYTHON` overrides the interpreter. The first transcribe downloads the Whisper model (~1.6 GB, cached).
+**Flags as `key=value`** (`lang=tl`, `from=10:37`): Windows PowerShell drops the `--` in `npm run clip -- …`, and npm
+then eats `--lang`-style flags (it warns "Unknown cli config"). The same is true of the reel steps' flags.
+
+| Step | What it does |
+|---|---|
+| `fetch <name> <url>` | yt-dlp download to `source/video.mp4` (+ `about.json`: title, channel). `--section 1:02:00-1:20:00` grabs part of a long stream; transcript times then count from the part's start. `--max-height 720` |
+| `transcribe <name>` | faster-whisper large-v3-turbo on the CPU, word timestamps → `work/transcript.txt` (read this) and `.json`. `--lang tl` beats auto-detect for Filipino; `--model` |
+| `prep <name> <url>` | fetch + transcribe + an overview sheet |
+| `sheet <name>` | 4×6 contact sheet stamped with source times → `work/frames/`. `--from 10:37 --to 11:38` to look at one clip |
+| `frame <name> <time>` | one full frame plus a copy with a labelled 100 px grid: read it to measure panel regions |
+| `render <name> [id…]` | renders `clips.json` → `out/<id>-9x16.mp4`, copies `<id>.md` next to it |
+
+How to make clips (Claude does steps 2–4):
+
+1. **Rights first.** Ask whose video it is. The user's own, or one they have permission to clip, can be posted. Anyone
+   else's (a news network, another streamer) is a private test at most: say so in the credit line and the post notes.
+2. **Pick moments** from `transcript.txt`: a clip has to stand on its own: a hook in the first 3 s, one complete
+   exchange or thought, a strong last line. 30–60 s. Don't cut a quote so it says something the speaker didn't mean.
+3. **Look at the picture**: `sheet --from --to` over each pick. Broadcasts often switch layouts (full camera vs. a
+   split with slides); choose panels that hold for the whole clip, measured with `frame`.
+4. **Write `clips.json`**: `{credit, fixes, clips: [{id, start, end, panels?, title?, credit?, fixes?, captions?}]}`
+   (types in `src/clip/config.ts`). Panels are source rectangles stacked top to bottom at full width: none = the whole
+   frame over a blurred copy; one 16:9 region = a camera cut out of a split screen; one ~9:16 region (`h/w ≈ 1.78`)
+   fills the screen (one speaker); two = facecam over gameplay. Title and captions move over the video when there's no
+   room beside it and stay out of the platform UI zones.
+5. **Fix captions**: render, pull frames, read the `.ass`, and put Whisper's mistakes in `fixes` (whole words,
+   trailing punctuation kept; `""` drops a word; `"…"` marks one nobody can make out rather than guessing).
+6. Post notes `<id>.md` as for reels. Review like a reel: frames tiled from `out/<id>-9x16.mp4`.
+
+Gotchas: look for the creator's own burned-in subtitles in the sheets (vlogs often subtitle hard-to-hear guests).
+They're the truth where Whisper guesses: fix the captions to agree, or mark the words "…", and keep them in the panel.
+For handheld 16:9 vlogs, a centred 4:3 panel (x 240–1680 of 1920) keeps two-shots and talking heads and is a third
+bigger than the whole frame. `render` measures each clip's loudness first (two-pass loudnorm): one pass missed by 2 LU
+on speech with long pauses. Faster-whisper's own audio decoder breaks with some PyAV versions, so `transcribe.py` reads a WAV made by
+ffmpeg. Don't run Python with `-I` here: it hides the `--user` packages. A Twitch VOD expires (often after about a week).
+Not built yet: crops that change mid-clip (speaker switches), chat-spike highlight finding for streams.
+
 ## Rules of the look
 
 Punchy and graphic, never cartoonish: big heavy type, cuts on beats, no pause over ~0.5 s, no mascots. Keep captions

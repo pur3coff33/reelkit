@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { run } from "./proc";
 
-const ffmpegPath: string = createRequire(import.meta.url)("ffmpeg-static");
+export const ffmpegPath: string = createRequire(import.meta.url)("ffmpeg-static");
 
 export function ffmpeg(args: string[], quiet = true) {
   return run(ffmpegPath, ["-hide_banner", "-y", ...args], { quiet });

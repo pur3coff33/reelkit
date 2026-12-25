@@ -5,7 +5,8 @@ import { film as diesel } from "./films/diesel/scene";
 import { film as kargado } from "./films/kargado/scene";
 import { film as oil } from "./films/oil/scene";
 import { film as painit } from "./films/painit/scene";
+import { film as rotonda } from "./films/rotonda/scene";
 import { film as tambutso } from "./films/tambutso/scene";
 import { views } from "./lib/register";
 
-registerRoot(() => <>{Object.entries({ oil, diesel, kargado, tambutso, painit }).map(([id, film]) => views(id, film))}</>);
+registerRoot(() => <>{Object.entries({ oil, diesel, kargado, tambutso, painit, rotonda }).map(([id, film]) => views(id, film))}</>);

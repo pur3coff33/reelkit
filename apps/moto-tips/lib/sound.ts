@@ -29,8 +29,9 @@ async function main() {
   };
   const fx = sfx.filter(keep), band = music.filter(keep), said = VOICE.filter((v) => v.from < S), tags = [...fx, ...band].map(place), n = tags.length;
   said.forEach((v, k) => { inputs.push("-i", `apps/moto-tips/${v.file}`); chains.push(`[${n + k}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${Math.round(v.from * 1000)}:all=1[v${k}]`); });
+  if (!said.length) chains.push(`anullsrc=r=48000:cl=stereo:d=${S}[v0]`); // a draft, before the voice is paid for
   const sum = (t: string[], out: string) => `${t.join("")}amix=inputs=${t.length}:normalize=0:duration=longest,apad=whole_dur=${S}[${out}]`;
-  chains.push(sum(tags.slice(0, fx.length), "fx"), sum(tags.slice(fx.length), "band"), sum(said.map((_, k) => `[v${k}]`), "voice"));
+  chains.push(sum(tags.slice(0, fx.length), "fx"), sum(tags.slice(fx.length), "band"), sum(said.length ? said.map((_, k) => `[v${k}]`) : ["[v0]"], "voice"));
   // The band leans back a little while the narrator speaks, the effects lean back more; then −14 LUFS with a true-peak ceiling.
   chains.push("[voice]loudnorm=I=-16:TP=-3:LRA=9,aresample=48000,asplit=3[vo][vk][vf]", "[band][vk]sidechaincompress=threshold=0.03:ratio=2.5:attack=60:release=450[bd]", "[fx][vf]sidechaincompress=threshold=0.035:ratio=4:attack=25:release=220[fd]");
   // ONLY=voice or ONLY=rest writes that half alone (mix-voice.wav, mix-rest.wav), to compare their levels.

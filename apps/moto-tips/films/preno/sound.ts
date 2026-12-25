@@ -1,0 +1,36 @@
+// "Okey Dokey Smokey" by Jason Shaw (Audionautix, CC BY 4.0). It stops for the bath, the pile in the jeepney, the 28 metres, the cockroach and the brake pad.
+import { type Bit, f, GAS, inside, muffled, thud, TIPS } from "../../lib/sound";
+import { AT, CUTS, SECONDS, TIME } from "./cues";
+import { W } from "./timing.gen";
+
+const G = (n: string) => GAS + n, len = (a: keyof typeof CUTS, b: keyof typeof CUTS) => CUTS[b] - CUTS[a], red = AT.go + TIME[0], blue = AT.go + TIME[1], slip = (at: number, d: number, lv: number, from = 4.45) => f("2371", at, from, from + d, lv, { in: 0.03, out: Math.min(0.25, d * 0.4) }), crunch = (at: number, from: number, lv = -15) => f("1430", at, from, from + 0.5, lv, { out: 0.12 });
+const hops: number[] = []; for (let n = Math.ceil(CUTS.late * 2.3); n / 2.3 < AT.home - 0.45; n++) hops.push(n / 2.3);
+export const sfx: Bit[] = [
+  f(G("0603.mp3"), 0, 3.4, 5.1, -19, { in: 0.02, out: 0.3 }), slip(0.14, 0.4, -23), f("1797", 0.1, 0.1, 0.5, -20), f("1797", W.hook[1], 0.1, 0.5, -20), f("0321", W.hook[1] + 0.1, 0.1, 0.4, -20), f(G("0281.mp3"), CUTS.sabi, 5, 5 + len("sabi", "lang"), -26, { fx: inside, in: 0.1, out: 0.2 }),
+  ...[0, 1, 2].map((i) => f("1797", AT.wag + i * 0.29, 0.1, 0.45, -21)), slip(AT.flip, 0.55, -18, 2.95), f("1795", AT.flip + 0.05, 0.1, 0.8, -19), f("2402", AT.flip + 0.55, 1.0, 1.95, -25, { in: 0.1, out: 0.25 }),
+  thud(AT.medal, 0), f("3523", AT.medal + 0.05, 0.4, 1.35, -21, { out: 0.3 }), f("1417", CUTS.chat + 0.12, 0, 0.2, -20), f("1417", CUTS.chat + 0.62, 0, 0.2, -20), f("2841", CUTS.chat + 0.95, 0.7, 1.2, -25), f("3527", AT.msg, 0, 0.2, -16),
+  f("1529", AT.tub, 0.1, 1.0, -17, { out: 0.3 }), f("0150", AT.tub + 0.2, 7.4, 8.9, -24, { in: 0.1, out: 0.3 }), f("0507", AT.pour, 15, 16.0, -19, { in: 0.05, out: 0.3 }),
+  f(G("0281.mp3"), CUTS.dive, 2, 2.9, -24, { fx: inside, in: 0.05, out: 0.2 }), slip(AT.brake1, 0.8, -21), f("0785", AT.sack + 0.1, 3.5, 4.2, -20), thud(W.bigat[2] - 0.02, 2, 0.55),
+  f(G("0281.mp3"), CUTS.jeep, 6, 6.35, -23, { fx: muffled, in: 0.03, out: 0.05 }), slip(AT.stop - 0.05, 0.7, -17, 2.95), ...[0, 1, 2, 3, 4, 5].map((i) => thud(AT.stop + 0.38 + Math.floor(i / 2) * 0.13 + (i % 2) * 0.05, -3 + i * 0.6, 0.6 + 0.05 * i)), f(G("hen.ogg"), AT.stop + 0.6, 0.9, 1.9, -17),
+  slip(CUTS.gulong + 0.35, 0.8, -24), f("3211", CUTS.gulong + 0.3, 1.0, 1.7, -23, { in: 0.05, out: 0.2 }), f("0596", AT.kapit - 0.3, 23.5, 24.0, -22), thud(AT.kapit, 2, 0.55), f("1588", AT.kapit + 0.02, 0, 0.2, -16),
+  thud(AT.drop70, 5, 0.5), f("1776", AT.drop70, 0.05, 0.9, -19, { out: 0.4 }), f("1801", AT.drop70 + 0.05, 0.1, 0.8, -17, { out: 0.2 }), f(G("hen.ogg"), AT.drop70 + 0.3, 0.2, 1.0, -20), f("0321", W.dikit[3] + 0.05, 0.1, 0.4, -17), thud(AT.plus + 0.08, 6, 0.45), f("3589", AT.plus + 0.08, 0.15, 1.0, -21, { out: 0.4 }), thud(AT.land, -3, 0.9), f(G("hen.ogg"), AT.land + 0.08, 1.35, 1.9, -20),
+  ...[0, 1, 2, 3, 4].map((i) => f("2842", CUTS.malaysia + 0.2 + i * 0.13, 0.12, 0.4, -23)), f("0321", W.test[0] + 1.0, 0.1, 0.4, -19), f(G("0603.mp3"), CUTS.takbo, 2.4, 2.4 + AT.go - CUTS.takbo, -18, { in: 0.05, out: 0.05 }),
+  slip(AT.go, 1.5, -20, 2.95), slip(AT.go + 1.45, TIME[0] - 1.4, -22, 4.5), f("1102", red, 0.1, 1.2, -16, { out: 0.3 }), slip(red + 0.15, 1.3, -20, 5.3), f("1926", blue, 0.0, 1.0, -17, { out: 0.4 }), f(G("hen.ogg"), blue + 0.35, 1.35, 1.9, -20),
+  f("0270", AT.tape, 0.05, 0.9, -19, { out: 0.1 }), f("0270", AT.tape + 0.55, 0.05, 0.6, -21, { out: 0.1 }), f("0321", AT.tape + 1.1, 0.1, 0.5, -17), ...[AT.jeep1, AT.jeep2].flatMap((a) => [thud(a, 6, 0.42), f("0103", a - 0.02, 1.98, 3.0, -16, { out: 0.4 }), f("1776", a + 0.02, 0.05, 0.7, -22, { out: 0.3 })]), f(G("rooster.ogg"), AT.jeep2 + 0.98, 2.72, 3.5, -18, { in: 0.03, out: 0.15 }),
+  f(G("0281.mp3"), CUTS.bigla, 4, 4 + AT.grab - CUTS.bigla, -25, { fx: inside, in: 0.1, out: 0.03 }), slip(AT.grab, 0.6, -17, 2.95), f("1801", AT.grab + 0.02, 0.1, 0.8, -17, { out: 0.2 }), f(G("hen.ogg"), AT.grab + 0.12, 0.2, 0.7, -17), thud(AT.grab + 0.62, 0, 0.8),
+  f("3211", W.piga[1] + 0.05, 1.0, 1.9, -23, { in: 0.05, out: 0.2 }), f("0183", W.piga[2] + 0.1, 5.6, 6.4, -21), f("1529", W.piga[2] + 0.25, 0.15, 0.7, -23),
+  f("0597", AT.slap - 0.02, 0.18, 0.7, -12, { out: 0.15 }), thud(AT.slap, 3), f("0597", AT.dodge - 0.02, 1.18, 1.7, -12, { out: 0.15 }), thud(AT.dodge, 3), f("2118", AT.wings - 0.05, 3, 5.6, -17, { fx: "asetrate=88200,aresample=48000,tremolo=f=38:d=0.8,", in: 0.05, out: 0.08 }),
+  f("1102", W.sabay[0] - 0.05, 0.1, 0.9, -23, { out: 0.3 }), f("0321", W.sabay[1] + 0.1, 0.1, 0.4, -18), f("0009", CUTS.paa + 0.2, 0.95, 1.3, -18), f("3205", W.sabay[2], 1.2, 2.1, -23, { in: 0.1, out: 0.1 }), thud(AT.firm + 0.1, 1, 0.5), slip(AT.firm + 0.25, 0.9, -23),
+  f(G("0603.mp3"), CUTS.kurbada, 4.4, 4.4 + len("kurbada", "buhangin"), -20, { in: 0.03, out: 0.05 }), f("0208", CUTS.buhangin + 0.1, 3.4, 4.2, -21), f("1290", CUTS.basa, 12, 12 + len("basa", "pasok"), -20, { in: 0.03, out: 0.05 }), f("1529", CUTS.basa + 0.3, 0.1, 0.6, -21), f(G("0281.mp3"), CUTS.pasok, 7, 7 + len("pasok", "utak"), -26, { fx: inside, in: 0.1, out: 0.1 }), f(G("hen2.ogg"), CUTS.pasok + 1.0, 0.3, 2.0, -21, { out: 0.2 }),
+  f("0170", CUTS.utak - 0.1, 0.4, 1.4, -20, { in: 0.1, out: 0.15 }), f("1373", AT.ring, 2.8, 2.8 + CUTS.late - AT.ring, -21, { out: 0.05 }), f("2284", AT.ring + 0.08, 0, 0.6, -21), f(G("0603.mp3"), CUTS.late, 2.6, 2.6 + AT.home - CUTS.late, -23, { in: 0.05, out: 0.05 }), ...hops.map((h) => f("1529", h, 0.12, 0.4, -23, { out: 0.12 })),
+  thud(AT.m14, 1), f("1588", AT.m14, 0, 0.2, -16), f("1795", AT.home - 0.42, 0.1, 0.6, -21), f("2284", AT.home - 0.02, 0, 0.8, -20), thud(AT.home, -4, 0.8), slip(AT.home + 0.12, 0.85, -21),
+  f("0097", CUTS.lote, 10, 10 + len("lote", "truck"), -25, { in: 0.1, out: 0.1 }), slip(AT.stop2 - 0.5, 0.65, -21), f("1102", AT.stop2 + 0.2, 0.1, 0.5, -20), f("1147", CUTS.truck, 5.6, 5.6 + len("truck", "teka"), -27, { in: 0.05, out: 0.1 }), slip(AT.truck, 0.65, -17, 2.95), f("0044", AT.truck + 0.55, 1.95, 2.45, -18, { out: 0.2 }), f("2721", AT.truck + 0.95, 0.1, 0.8, -19, { out: 0.15 }),
+  f("1796", AT.look, 0.1, 0.7, -20), ...[0, 1, 2, 3].map((i) => f("0164", CUTS.palit + 0.04 + i * 0.19, 0.1, 0.45, -18)), f("2842", CUTS.pad + 0.13, 0.12, 0.5, -15), thud(CUTS.pad + 0.15, -5, 0.9), f(G("hen.ogg"), CUTS.naku + 0.42, 0.9, 1.5, -20),
+  f("1588", AT.chip + 0.05, 0, 0.2, -16), crunch(AT.bite - 0.02, 25.1), crunch(AT.bite + 0.4, 25.35), crunch(AT.bite + 0.82, 25.6), slip(CUTS.yapak, 1.35, -17, 2.95), f("2371", CUTS.yapak + 1.3, 5.9, 6.7, -20, { in: 0.05, out: 0.1 }), crunch(AT.halt - 0.05, 25.1, -13), f(G("hen.ogg"), AT.halt + 0.35, 1.35, 1.7, -17),
+];
+const BAND = TIPS + "OkeyDokeySmokey.mp3", part = (at: number, to: number, from: number, o: Partial<Bit> = {}) => f(BAND, at, from, from + to - at, -22, { in: 0.015, out: 0.03, ...o });
+export const music: Bit[] = [
+  part(0.02, CUTS.semplang, 0.05), part(CUTS.eksperto, AT.tub, CUTS.eksperto), part(CUTS.dive, AT.stop, CUTS.dive - 1), part(CUTS.dikit, AT.plus, CUTS.dikit - 3), part(CUTS.malaysia, AT.go, CUTS.malaysia - 3), part(red + 0.05, blue, 26), part(CUTS.metro, AT.jeep1, 28),
+  part(CUTS.bigla, AT.grab, 33), part(CUTS.piga, AT.slap, 36), part(CUTS.sabay, CUTS.pasok, 40), part(CUTS.late, AT.home, 50), part(CUTS.lote, AT.truck, 54), part(CUTS.yapak, AT.halt, 60, { out: 0.05 }),
+];
+void SECONDS;

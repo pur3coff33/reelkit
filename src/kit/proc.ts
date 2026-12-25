@@ -1,12 +1,20 @@
 // Running other programs: one-off commands, and long-lived servers that are waited on until they answer.
 import { spawn, type ChildProcess } from "node:child_process";
 
-export type RunOptions = { cwd?: string; env?: Record<string, string | undefined>; quiet?: boolean };
+export type RunOptions = {
+  cwd?: string;
+  env?: Record<string, string | undefined>;
+  quiet?: boolean;
+  /** Default: through the shell on Windows when `cmd` is a bare name (for npx and friends). Pass false for args
+   * that the shell would mangle, like URLs with `&`; plain .exe names such as python are still found on PATH. */
+  shell?: boolean;
+};
 
 /** Runs a command to the end and returns its output; throws with the output when it fails. */
 export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, shell: process.platform === "win32" && !cmd.includes("\\") });
+    const shell = opts.shell ?? (process.platform === "win32" && !cmd.includes("\\"));
+    const child = spawn(cmd, args, { cwd: opts.cwd, env: { ...process.env, ...opts.env }, shell });
     let out = "";
     const take = (b: Buffer) => {
       out += b.toString();

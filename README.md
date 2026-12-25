@@ -30,6 +30,20 @@ npm run reel -- kopit      # capture → voice → music → beats → render �
 The result is `apps/kopit/out/kopit-9x16.mp4`. `npm run studio -- kopit` opens Remotion Studio for tweaking.
 [CLAUDE.md](CLAUDE.md) covers every step and how to add a new app.
 
+## Clips from long videos
+
+Cuts a podcast, stream or hearing into ~1-minute 9:16 shorts with word-by-word captions. Needs Python once:
+
+```sh
+python -m pip install --user -r src/clip/requirements.txt   # yt-dlp, faster-whisper
+npm run clip -- prep myshow https://www.youtube.com/watch?v=…   # download, transcribe, overview frames
+# pick the moments into clips/myshow/clips.json (see CLAUDE.md), then
+npm run clip -- render myshow
+```
+
+Results land in `clips/myshow/out/`. Only clip videos you own or have permission to use. In PowerShell, write flags
+as `key=value` (`lang=tl`, `section=1:02:00-1:20:00`): PowerShell drops the `--`, so npm swallows `--flag` options.
+
 ## Licences
 
 - Kokoro-82M and kokoro-js: Apache 2.0, so commercial use is fine.

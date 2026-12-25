@@ -1,11 +1,13 @@
 #!/bin/bash
 # Renders porchlight in 24 pieces of 150 frames (skipping finished ones), joins them, adds the music and exports.
 #   bash apps/porchlight/render.sh              uses the graphics card (GL=angle)
+#   GL=vulkan CONC=4 bash apps/porchlight/render.sh   if angle times out compiling the shader (RTX 4060: 6 min in all)
 #   GL=swangle bash apps/porchlight/render.sh   software, on the CPU: ~14 s a frame on a Ryzen 5 3500X, ~14 h in all
 # Needs apps/porchlight/out/music.wav first: npm run music -- porchlight
 # Pieces land in .state/porchlight/parts/; delete that folder (and .state/porchlight/bundle) after changing the film.
 cd "$(dirname "$0")/../.." || exit 1
 GL=${GL:-angle}; CONC=${CONC:-2}
+export NODE_OPTIONS="--require ./apps/porchlight/localhost.cjs${NODE_OPTIONS:+ $NODE_OPTIONS}"
 S=.state/porchlight; FF=$(node -e "console.log(require('ffmpeg-static'))")
 mkdir -p $S/parts
 [ -f apps/porchlight/out/music.wav ] || { echo "no music.wav: run npm run music -- porchlight"; exit 5; }

@@ -1,0 +1,34 @@
+{
+  "credit": "Source: MARKO on YouTube  |  private test, not for posting",
+  "clips": [
+    {
+      "id": "one-percent",
+      "start": 2078.8,
+      "end": 2134.6,
+      "panels": [{ "x": 240, "y": 0, "w": 1440, "h": 1080 }],
+      "title": ["HE GAVE ME 1%", "OF HIS COMPANY", "{\\fs40\\c&H0000E5FF&}for a piece of free art"],
+      "fixes": { "lost": "…", "cardex": "…", "codex": "" }
+    },
+    {
+      "id": "ghosted",
+      "start": 486.2,
+      "end": 525.1,
+      "panels": [{ "x": 240, "y": 0, "w": 1440, "h": 1080 }],
+      "title": ["I MADE HIM FREE ART…", "THEN HE GHOSTED ME"]
+    },
+    {
+      "id": "nextdoor-creeps",
+      "start": 1296.0,
+      "end": 1327.1,
+      "panels": [{ "x": 240, "y": 0, "w": 1440, "h": 1080 }],
+      "title": ["THE NEIGHBORS POSTED ME", "ON NEXTDOOR"]
+    },
+    {
+      "id": "broken-knee",
+      "start": 880.5,
+      "end": 925.2,
+      "panels": [{ "x": 240, "y": 0, "w": 1440, "h": 1080 }],
+      "title": ["\"THIS VIDEO COULDN'T", "GET ANY HARDER\""]
+    }
+  ]
+}

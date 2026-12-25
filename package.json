@@ -16,6 +16,7 @@
     "studio": "tsx src/cli.ts studio",
     "post": "tsx src/cli.ts post",
     "fetch": "tsx src/cli.ts fetch",
+    "clip": "tsx src/clip/cli.ts",
     "test": "node src/test.mjs run",
     "typecheck": "tsc"
   },

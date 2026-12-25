@@ -1,0 +1,21 @@
+{
+  "credit": "Source: ABS-CBN News / Senate of the Philippines  |  private test, not for posting",
+  "fixes": {
+    "maglokuhan": "maglokohan",
+    "tall": "toll",
+    "Mahawa": "Maawa",
+    "DPW": "DPWH",
+    "sekretary": "secretary",
+    "janasyala": "…",
+    "ngano": "…"
+  },
+  "clips": [
+    {
+      "id": "huwag-maglokohan",
+      "start": "10:37",
+      "end": "11:38",
+      "panels": [{ "x": 778, "y": 218, "w": 496, "h": 279 }],
+      "title": ["\"HUWAG NA TAYO", "MAGLOKOHAN\"", "{\\fs40\\c&H0000E5FF&}Sen. Robin Padilla sa Senado"]
+    }
+  ]
+}

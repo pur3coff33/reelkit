@@ -19,6 +19,7 @@ itself when a session reads files there. Read the one for your area before start
 | Documentaries (`src/kit/doc`, Pinatubo) | the `reel-documentary` skill, then `src/kit/doc/CLAUDE.md` |
 | Ozone, 1996 | `apps/ozone/PROGRESS.md` first (the working log), then `apps/ozone/CLAUDE.md` |
 | TheOddiFiles: channel intro, channel art, upload helper | `apps/oddifiles/CLAUDE.md` |
+| Motorcycle shorts (Tagalog): look, memes, sounds, sample | `apps/moto-tips/CLAUDE.md` |
 | kop.it | `apps/kopit/CLAUDE.md` |
 | Hard-surface 3D props, buildings, bridges, SVG blueprints | the `sculta` skill (`sculta-mcp` / `npx sculta-3d`); people stay MakeHuman |
 

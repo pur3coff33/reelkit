@@ -15,14 +15,15 @@ import { brighten, Rooster } from "../../moto-gas/rooster";
 import { LOOP, makeRoad, makeStreet } from "../../moto-gas/street";
 import { clamp, gritTex, mix, mix3, Puffs, ramp, rnd, std, type V3, wave } from "../../moto-gas/util";
 import type { BikeModule, Model } from "./bikes/types";
+import { loadPlaces, makePlaces, type Place, type PlacePics } from "./places";
 
-export type Loaded = { town: DataTexture; studio: DataTexture; asphalt: Texture; asphaltN: Texture; denim: Texture; scooter: Object3D; rider: Object3D; helmet: Object3D; rooster: Object3D; moving: Object3D; still: Object3D; bikes: Record<string, Object3D | undefined> };
-export async function load(bikes: Record<string, BikeModule> = {}): Promise<Loaded> {
+export type Loaded = { town: DataTexture; studio: DataTexture; asphalt: Texture; asphaltN: Texture; denim: Texture; scooter: Object3D; rider: Object3D; helmet: Object3D; rooster: Object3D; moving: Object3D; still: Object3D; bikes: Record<string, Object3D | undefined>; places: PlacePics };
+export async function load(bikes: Record<string, BikeModule> = {}, places: Place[] = []): Promise<Loaded> {
   const gltf = new GLTFLoader(), hdr = new HDRLoader(), tex = new TextureLoader(), f = (n: string) => staticFile(`assets/${n}`);
   const [town, studio, asphalt, asphaltN, denim, ...g] = await Promise.all([hdr.loadAsync(f("pretville_street.hdr")), hdr.loadAsync(f("photo_studio_01.hdr")), tex.loadAsync(f("asphalt_02_Diffuse.jpg")), tex.loadAsync(f("asphalt_02_nor_gl.jpg")), tex.loadAsync(f("denim_fabric_nor_gl.jpg")), ...["scooter", "rider", "helmet", "rooster", "engine_moving", "engine_static"].map((n) => gltf.loadAsync(f(`${n}.glb`)))] as const) as [DataTexture, DataTexture, Texture, Texture, Texture, ...{ scene: Object3D }[]];
   await loadNunito(); await document.fonts.load("900 40px 'Arial Black'");
   const [scooter, rider, helmet, rooster, moving, still] = g.map((x) => x.scene), own = Object.fromEntries(await Promise.all(Object.entries(bikes).map(async ([k, b]) => [k, b.file ? (await gltf.loadAsync(f(`bikes/${b.file}`))).scene : undefined] as const)));
-  return { town, studio, asphalt, asphaltN, denim, scooter, rider, helmet, rooster, moving, still, bikes: own };
+  return { town, studio, asphalt, asphaltN, denim, scooter, rider, helmet, rooster, moving, still, bikes: own, places: await loadPlaces(places) };
 }
 
 // ---- wheels the scan can't turn ----
@@ -83,6 +84,12 @@ export function trail(p: Puffs, t: number, at: V3, n: number, rise: number, drag
   const q = rnd(seed); for (let i = 0; i < n; i++) { const life = 0.9 + q() * 0.7, u = ((t + q() * 5) % life) / life; p.put([at[0] + drag * u * life + (q() - 0.5) * spread, at[1] + rise * u + (q() - 0.5) * 0.08, at[2] + (q() - 0.5) * spread * 1.5], size * (0.35 + u), color, op * Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.05)), q() * 6 + u); }
 }
 
+/** Fiesta flags strung across the street, repeating with it. */
+function banderitas() {
+  const g = new Group(), q = rnd(12), m = [0xe0342b, 0xf7c51e, 0x1b6fd0, 0x2fae4e, 0xf07ab0, 0xffffff].map((c) => new MeshStandardMaterial({ color: c, roughness: 0.8, side: 2, emissive: c, emissiveIntensity: 0.12 })), tri = new CylinderGeometry(0.15, 0.001, 0.32, 3, 1); tri.scale(1, 1, 0.05);
+  for (let x = -LOOP * 1.5; x < LOOP * 1.5; x += 4) for (let i = 0; i < 17; i++) { const u = i / 16, f = new Mesh(tri, m[(i + Math.round(x / 4) + 60) % 6]); f.position.set(x + 4 * u, 3.55 - 1.5 * u * (1 - u) - 0.16, -1.9 - 1.6 * Math.abs(u - 0.5)); f.rotation.set(0.25 * (q() - 0.5), 0.3 * (q() - 0.5), 0.2 * (q() - 0.5)); g.add(f); }
+  return g;
+}
 export type World = ReturnType<typeof buildWorld>;
 export function buildWorld(r: WebGLRenderer, A: Loaded, w: number, h: number, mods: Record<string, BikeModule> = {}) {
   const pm = new PMREMGenerator(r), townEnv = pm.fromEquirectangular(A.town).texture, studioEnv = pm.fromEquirectangular(A.studio).texture; A.town.mapping = EquirectangularReflectionMapping;
@@ -102,6 +109,7 @@ export function buildWorld(r: WebGLRenderer, A: Loaded, w: number, h: number, mo
   const stage = new Scene(); stage.environment = studioEnv; stage.environmentIntensity = 0.62;
   const key = sun(3.0), rim = new DirectionalLight(0x9cc4ff, 1.3); rim.position.set(5, 3, -5); const floorS = shadowFloor(0.34); stage.add(key, key.target, rim, new HemisphereLight(0xffffff, 0x8a8f99, 0.35), floorS);
   const fireS = new Puffs(150, true), smokeS = new Puffs(120, false), glowS = new PointLight(0xff8a30, 0, 4, 1.6); stage.add(fireS.root, smokeS.root, glowS);
+  const places = makePlaces(pm, A.places, stage), flags = banderitas(); back.add(flags); flags.visible = false;
   const cam = new PerspectiveCamera(40, w / h, 0.02, 120), actors = new Set<Object3D>(), home = new Map<Object3D, Object3D>();
   /** Adds things to a set; they are hidden at the start of every frame, and a shot shows what it uses. */
   const put = (scene: Scene) => <T extends Object3D | { root: Object3D }>(x: T): T => { const o = "root" in x ? (x.root as Object3D) : (x as Object3D); scene.add(o); actors.add(o); home.set(o, scene); return x; };
@@ -127,7 +135,10 @@ export function buildWorld(r: WebGLRenderer, A: Loaded, w: number, h: number, mo
     A, back, sunB, street, road, fore, sunF, hemi, bike, bike2, rider, rider2, cock, cockS, fire, smoke, glowF, stage, key, floorS, fireS, smokeS, glowS, cam, F, S, B,
     /** Shows these, hidden since the frame began. */
     show(...xs: (Object3D | { root: Object3D })[]) { for (const x of xs) { const o = "root" in x ? x.root : x, h = home.get(o); o.visible = true; if (h && o.parent !== h) h.add(o); } },
-    begin() { for (const o of actors) o.visible = false; for (const { m, street } of motors) if (!street) { m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.front.rotation.z = m.rear.rotation.z = 0; } for (const p of [fire, smoke, fireS, smokeS]) p.begin(); glowF.intensity = glowS.intensity = 0; glowF.color.set(0xff8a30); glowS.color.set(0xff8a30); street.visible = road.visible = true; this.night(0); },
+    begin() { for (const o of actors) o.visible = false; for (const { m, street } of motors) if (!street) { m.root.position.set(0, 0, 0); m.root.rotation.set(0, 0, 0); m.front.rotation.z = m.rear.rotation.z = 0; } for (const p of [fire, smoke, fireS, smokeS]) p.begin(); glowF.intensity = glowS.intensity = 0; glowF.color.set(0xff8a30); glowS.color.set(0xff8a30); street.visible = road.visible = true; this.night(0); flags.visible = false; stage.environment = studioEnv; stage.environmentIntensity = 0.62; },
+    places, flags,
+    /** Late afternoon in fiesta season: a low orange sun and banderitas over the street. */
+    hapon() { back.backgroundIntensity = 0.8; back.environmentIntensity = 0.5; sunB.intensity = 4.2; fore.environmentIntensity = 0.55; sunF.intensity = 3.6; hemi.intensity = 0.3; for (const l of [sunB, sunF]) l.color.set(0xffa65c); flags.visible = true; },
     /** Turns the street to night: 0 day, 1 three in the morning. Light things with `glowF` or your own lamps. */
     night(k: number) { back.backgroundIntensity = mix(1, 0.035, k); back.environmentIntensity = mix(0.75, 0.07, k); sunB.intensity = mix(2.6, 0.16, k); fore.environmentIntensity = mix(0.85, 0.12, k); sunF.intensity = mix(2.7, 0.55, k); hemi.intensity = mix(0.35, 0.1, k); for (const l of [sunB, sunF]) l.color.set(k > 0.5 ? 0x8fb0ff : 0xfff1dc); },
     /** The studio's key light on a spot. */
@@ -147,4 +158,4 @@ export type Shot = {
   bg?: [string, string]; /** street shots: metres a second */ speed?: (t: number, s: number) => number; /** how far the street smears with speed */ smear?: number; /** extra blur of the street, px */ soft?: number; /** moves the picture up by this share of the height, clear of the captions (studio 0.07, street 0) */ lift?: number;
   cam(t: number, s: number, k: number): Cam; draw(t: number, s: number, f: number, pos: number, v: number): void; /** a CSS colour or gradient over the picture, under the captions */ tint?: string | ((t: number, s: number) => string);
 };
-export type Film = { SECONDS: number; CUTS: Record<string, number>; CAPTIONS: { from: number; to: number; text: string }[]; /** the real bikes it uses, by name: `import * as nmax from "../../lib/bikes/nmax"` */ bikes?: Record<string, BikeModule>; make(w: World): Record<string, Shot> };
+export type Film = { SECONDS: number; CUTS: Record<string, number>; CAPTIONS: { from: number; to: number; text: string }[]; /** studio shots set in a real place, by shot id (lib/places.ts); the shot's `bg` then only tints the light */ places?: Record<string, Place>; /** the street's light all through the film */ hour?: "hapon"; /** the real bikes it uses, by name: `import * as nmax from "../../lib/bikes/nmax"` */ bikes?: Record<string, BikeModule>; make(w: World): Record<string, Shot> };

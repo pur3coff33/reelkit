@@ -19,7 +19,7 @@ export function Reel({ film, step = 1, at }: { film: Film; step?: number; at?: n
   const frame = useCurrentFrame(), { width, height } = useVideoConfig(), t = at ? at[Math.min(at.length - 1, frame)] : (frame * step) / FPS;
   const front = useRef<HTMLCanvasElement>(null), back = useRef<HTMLCanvasElement>(null), smear = useRef<SVGFEGaussianBlurElement>(null), box = useRef<HTMLDivElement>(null), tint = useRef<HTMLDivElement>(null), state = useRef<State | null>(null);
   const [assets, setAssets] = useState<Loaded | null>(null), [handle] = useState(() => delayRender("models", { timeoutInMilliseconds: 120000 }));
-  useEffect(() => { load(film.bikes).then(setAssets).catch((e) => { throw e; }); }, []);
+  useEffect(() => { load(film.bikes, Object.values(film.places ?? {})).then(setAssets).catch((e) => { throw e; }); }, []);
   useLayoutEffect(() => {
     if (!assets) return;
     if (!state.current) {
@@ -30,16 +30,17 @@ export function Reel({ film, step = 1, at }: { film: Film; step?: number; at?: n
       state.current = { r, w, shots, pos };
     }
     const { r, w, shots, pos } = state.current, q = shotAt(film, t), S = shots[q.id], s = t - q.from, f = Math.min(pos.length - 1, Math.round(t * FPS)), v = S.speed?.(t, s) ?? 0, out = !S.bg, c = S.cam(t, s, q.k);
-    w.cam.fov = c.fov; w.cam.position.set(...c.pos); w.cam.up.set(0, 1, 0); if (c.roll) w.cam.up.applyAxisAngle(new Vector3(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize(), c.roll); w.cam.lookAt(new Vector3(...c.look)); const W = width, H = height; w.cam.setViewOffset(W, H, 0, (S.lift ?? (out ? 0 : 0.07)) * H, W, H); w.cam.updateProjectionMatrix(); w.begin();
-    if (out) { w.ride(t, f, pos[f], v); w.sun([0, 0.6, 0], 2.6); w.street.position.x = w.road.position.x = pos[f] % LOOP; S.draw(t, s, f, pos[f], v); r.render(w.back, w.cam); back.current!.getContext("2d")!.drawImage(r.domElement, 0, 0, back.current!.width, back.current!.height); r.render(w.fore, w.cam); }
-    else { w.lit([0, 0.3, 0], 0.9); S.draw(t, s, f, pos[f], v); r.render(w.stage, w.cam); }
-    back.current!.style.display = out ? "block" : "none"; smear.current!.setAttribute("stdDeviation", `${((S.soft ?? 8) + v * 3.1 * (S.smear ?? 0.6)).toFixed(1)} ${S.soft ?? 8}`);
-    box.current!.style.background = out ? "#9fb4c4" : `radial-gradient(ellipse 85% 60% at 50% 46%, ${S.bg![0]} 0%, ${S.bg![1]} 100%)`; tint.current!.style.background = typeof S.tint === "function" ? S.tint(t, s) : (S.tint ?? "none");
+    w.cam.fov = c.fov; w.cam.position.set(...c.pos); w.cam.up.set(0, 1, 0); if (c.roll) w.cam.up.applyAxisAngle(new Vector3(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]).normalize(), c.roll); w.cam.lookAt(new Vector3(...c.look)); const W = width, H = height; w.cam.setViewOffset(W, H, 0, (S.lift ?? (out ? 0 : 0.07)) * H, W, H); w.cam.updateProjectionMatrix(); w.begin(); if (film.hour) w.hapon(); const behind = w.places.use(S.bg && film.places?.[q.id], w.cam);
+    w.floorS.visible = !behind;
+    if (out) { w.flags.position.x = pos[f] % LOOP; w.ride(t, f, pos[f], v); w.sun([0, 0.6, 0], 2.6); w.street.position.x = w.road.position.x = pos[f] % LOOP; S.draw(t, s, f, pos[f], v); r.render(w.back, w.cam); back.current!.getContext("2d")!.drawImage(r.domElement, 0, 0, back.current!.width, back.current!.height); r.render(w.fore, w.cam); }
+    else { w.lit([0, 0.3, 0], 0.9); S.draw(t, s, f, pos[f], v); if (behind) { r.render(behind, w.cam); const g = back.current!.getContext("2d")!, a = back.current!.width, b = back.current!.height; g.drawImage(r.domElement, 0, 0, a, b); g.globalCompositeOperation = "soft-light"; g.globalAlpha = 0.75; g.fillStyle = S.bg![1]; g.fillRect(0, 0, a, b); g.globalCompositeOperation = "source-over"; g.globalAlpha = 1; } r.render(w.stage, w.cam); }
+    back.current!.style.display = out || behind ? "block" : "none"; smear.current!.setAttribute("stdDeviation", `${((S.soft ?? 8) + v * 3.1 * (S.smear ?? 0.6)).toFixed(1)} ${S.soft ?? 8}`);
+    box.current!.style.background = out ? "#9fb4c4" : `radial-gradient(ellipse 85% 60% at 50% 46%, ${S.bg![0]} 0%, ${S.bg![1]} 100%)`; tint.current!.style.background = typeof S.tint === "function" ? S.tint(t, s) : (S.tint ?? (behind || (out && film.hour) ? "radial-gradient(ellipse 80% 62% at 50% 42%, rgba(0,0,0,0) 55%, rgba(18,10,6,.38) 100%)" : "none"));
     continueRender(handle);
   }, [assets, film, t, width, height, handle]);
   return (
     <AbsoluteFill ref={box}>
-      <svg width="0" height="0" style={{ position: "absolute" }}><filter id="street" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feGaussianBlur ref={smear} stdDeviation="8 8" edgeMode="duplicate" /></filter></svg>
+      <svg width="0" height="0" style={{ position: "absolute" }}><filter id="street" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feGaussianBlur ref={smear} stdDeviation="8 8" />{/* Chrome ignores edgeMode, so the blur fades out at the frame edges: make it solid again. */}<feComponentTransfer><feFuncA type="linear" slope={0} intercept={1} /></feComponentTransfer></filter></svg>
       <canvas ref={back} width={width / 2} height={height / 2} style={{ position: "absolute", left: "-3%", top: "-3%", width: "106%", height: "106%", filter: "url(#street)" }} />
       <canvas ref={front} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
       <div ref={tint} style={{ position: "absolute", inset: 0 }} />

@@ -36,7 +36,7 @@ function make(w: World): Record<string, Shot> {
 
   fone.add(box(0.075, 0.15, 0.009, std(0x111216, 0.3), 0, 0, 0, 0.004), box(0.068, 0.138, 0.002, std(0xffffff, 0.4, 0, { emissive: 0xbfd8ff, emissiveIntensity: 1.6 }), 0, 0, 0.0055, 0.0008));
 
-  huh.traverse((o) => { o.receiveShadow = false; });
+  huh.traverse((o) => { o.receiveShadow = false; }); huh.children[1].position.z += 0.005; // clear of the board, or the print flickers
   const dusk = (t: number, at: V3 = [0, 0, 0], span = 13, bright = 1) => {
     w.street.visible = w.road.visible = false; w.show(R.near, R.far); R.twinkle(t); beard.o.visible = cap.o.visible = lights.root.visible = lights.parol.visible = false;
     w.back.environmentIntensity = 0.85; w.sunB.intensity = 0.9; w.sunB.color.set(0xffa070); w.fore.environmentIntensity = 0.42 * bright; w.sunF.intensity = 2.5 * bright; w.sunF.color.set(0xffb07a); w.hemi.intensity = 0.95; w.hemi.color.set(0x9aa6ff); w.sun(at, span, [-9, 9, 6]);

@@ -1,0 +1,46 @@
+// A DRAFT by lib/draft.ts: no narrator yet.
+export const SECONDS = 40.5;
+export const VOICE: { id: string; file: string; from: number; to: number }[] = [];
+/** When each caption phrase of a line starts. */
+export const W = {
+  hook: [0.30, 1.70],
+  wala: [3.31, 4.27, 5.18],
+  yuko: [6.68, 7.52, 8.61, 9.32],
+  piso: [11.09, 12.17, 13.26],
+  tirik: [15.00],
+  bigas: [17.07, 18.03, 19.06, 20.33],
+  sagot: [22.63, 23.29, 24.68, 26.52, 27.23],
+  gawin: [30.46, 31.42, 32.88],
+  follow: [34.90, 35.49, 36.51, 38.16],
+} as const;
+export const CAPTIONS: { from: number; to: number; text: string }[] = [
+  { from: 0.25, to: 1.65, text: "*Kumukurap* na ang gas mo." },
+  { from: 1.65, to: 2.96, text: "Ilang *kilometro* pa?" },
+  { from: 3.26, to: 4.22, text: "Walang *signal.*" },
+  { from: 4.22, to: 5.13, text: "Walang *bahay.*" },
+  { from: 5.13, to: 6.13, text: "Walang *barya.*" },
+  { from: 6.63, to: 7.47, text: "*Yumuko* siya," },
+  { from: 7.47, to: 8.56, text: "bawas-hangin daw." },
+  { from: 8.56, to: 9.27, text: "Ang manok," },
+  { from: 9.27, to: 10.34, text: "*pigil-hininga.*" },
+  { from: 11.04, to: 12.12, text: "May gasolinahan!" },
+  { from: 12.12, to: 13.21, text: "Mas mahal ng *piso.*" },
+  { from: 13.21, to: 14.15, text: "*Nilampasan.*" },
+  { from: 14.95, to: 15.52, text: "*Ayan.*" },
+  { from: 17.02, to: 17.98, text: "Ang ilaw na 'yan," },
+  { from: 17.98, to: 19.01, text: "parang *bigasan.*" },
+  { from: 19.01, to: 20.28, text: "*Kita* mo na ang ilalim," },
+  { from: 20.28, to: 21.78, text: "pero may *isang takal* pa." },
+  { from: 22.58, to: 23.24, text: "Sa *Click,*" },
+  { from: 23.24, to: 24.63, text: "mahigit *isang litro* pa." },
+  { from: 24.63, to: 26.47, text: "Sa papel, *60 km.*" },
+  { from: 26.47, to: 27.18, text: "Sa trapik," },
+  { from: 27.18, to: 29.61, text: "*35 hanggang 40* lang." },
+  { from: 30.41, to: 31.37, text: "Kaya pagkurap," },
+  { from: 31.37, to: 32.83, text: "*sunod* na gasolinahan na." },
+  { from: 32.83, to: 34.15, text: "Kahit mahal ng *piso.*" },
+  { from: 34.85, to: 35.44, text: "*Follow,*" },
+  { from: 35.44, to: 36.46, text: "bago ka *tumirik.*" },
+  { from: 36.46, to: 38.11, text: "*Ilan* na ang pinakamalayo mo" },
+  { from: 38.11, to: 39.11, text: "na kumukurap?" },
+];

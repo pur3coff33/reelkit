@@ -22,8 +22,8 @@ function sheet(p: [number, number][], z0: number, z1: number, m: MeshPhysicalMat
   const g = new BufferGeometry(); g.setAttribute("position", new Float32BufferAttribute(v, 3)); g.setAttribute("uv", new Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return new Mesh(g, m);
 }
 const arc = (x0: number, y0: number, x1: number, y1: number, bulge: number, n = 14): [number, number][] => Array.from({ length: n + 1 }, (_, i) => { const k = i / n, s = Math.sin(k * Math.PI) * bulge, dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy); return [x0 + dx * k - (dy / l) * s, y0 + dy * k + (dx / l) * s]; });
-export function make(glb?: Object3D): Model {
-  const m = tmx(glb), S = new Group(), st = std(0xd2d6db, 0.16, 1), dark = std(0x1c1d20, 0.7), vinyl = std(0x8c1d22, 0.5, 0, { bumpMap: gritTex(), bumpScale: 0.6 });
+export function make(glb?: Object3D, bike = tmx): Model {
+  const m = bike(glb), S = new Group(), st = std(0xd2d6db, 0.16, 1), dark = std(0x1c1d20, 0.7), vinyl = std(0x8c1d22, 0.5, 0, { bumpMap: gritTex(), bumpScale: 0.6 });
   const P = (map: ReturnType<typeof print>) => new MeshPhysicalMaterial({ map, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.1, side: DoubleSide }), blue = "#0f4fa8", yel = "#ffd21f";
   const paint = new MeshPhysicalMaterial({ color: 0x0f4fa8, roughness: 0.28, clearcoat: 0.8, clearcoatRoughness: 0.1, side: DoubleSide }), z0 = -0.42, z1 = -1.36, mid = (z0 + z1) / 2, W = z0 - z1;
   // floor, frame, bumper

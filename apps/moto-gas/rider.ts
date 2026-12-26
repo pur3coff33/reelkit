@@ -7,7 +7,7 @@ const q = new Quaternion(), pq = new Quaternion(), wq = new Quaternion(), a = ne
 
 export type Pose = {
   hip: V3; /** forward lean of the trunk, radians */ lean: number; /** head nod relative to upright: + looks down */ nod: number; /** head turn: + to the scooter's left */ turn: number;
-  handL: V3; handR: V3; footL: V3; footR: V3; /** toe pitch: + toes down */ toeL: number; toeR: number; /** throttle hand's twist */ twist: number; grip: number;
+  handL: V3; handR: V3; footL: V3; footR: V3; /** toe pitch: + toes down */ toeL: number; toeR: number; /** pushes the left knee outwards */ kneeL?: number; /** throttle hand's twist */ twist: number; grip: number;
 };
 
 export class Rider {
@@ -97,7 +97,7 @@ export class Rider {
       if (s === "r") this.turn(H, t.setFromAxisAngle(Z, -p.twist));
       // Fingers close round the bar.
       for (const f of ["index", "middle", "ring", "pinky"]) for (const [j, amt] of [["01", 0.75], ["02", 1.15], ["03", 0.7]] as const) this.turn(this.bones[`${f}_${j}_${s}`], t.setFromAxisAngle(Z, amt * p.grip));
-      this.reach(`thigh_${s}`, `calf_${s}`, `foot_${s}`, new Vector3(foot[0], foot[1] + 0.085, foot[2]), new Vector3(-1, 0.45, sz * 0.22));
+      this.reach(`thigh_${s}`, `calf_${s}`, `foot_${s}`, new Vector3(foot[0], foot[1] + 0.085, foot[2]), new Vector3(-1, 0.45, sz * 0.22 + (s === "l" ? p.kneeL ?? 0 : 0)));
       this.aim(`foot_${s}`, `ball_${s}`, new Vector3(-Math.cos(toe + 0.45), -Math.sin(toe + 0.45), sz * 0.12));
     }
   }

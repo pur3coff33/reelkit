@@ -19,7 +19,7 @@ export function Reel({ film, step = 1, at }: { film: Film; step?: number; at?: n
   const frame = useCurrentFrame(), { width, height } = useVideoConfig(), t = at ? at[Math.min(at.length - 1, frame)] : (frame * step) / FPS;
   const front = useRef<HTMLCanvasElement>(null), back = useRef<HTMLCanvasElement>(null), smear = useRef<SVGFEGaussianBlurElement>(null), box = useRef<HTMLDivElement>(null), tint = useRef<HTMLDivElement>(null), state = useRef<State | null>(null);
   const [assets, setAssets] = useState<Loaded | null>(null), [handle] = useState(() => delayRender("models", { timeoutInMilliseconds: 120000 }));
-  useEffect(() => { load(film.bikes, Object.values(film.places ?? {})).then(setAssets).catch((e) => { throw e; }); }, []);
+  useEffect(() => { load(film.bikes, Object.values(film.places ?? {}), film.animals).then(setAssets).catch((e) => { throw e; }); }, []);
   useLayoutEffect(() => {
     if (!assets) return;
     if (!state.current) {

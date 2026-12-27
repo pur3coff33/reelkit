@@ -3,6 +3,7 @@
 # e.g. ... click .state/moto/click.jpg 3 '[[0,5],[-45,12],[-90,5]]' '{"rider":true}'   (views: see lib/bikes/viewer.tsx)
 N=$1; O=$2; C=$3; V=$4; X=${5:-{\}}; W=.state/moto/b/garage-$N; mkdir -p $W/f; . apps/moto-tips/lock.sh; cp -u apps/moto-tips/assets/bikes/*.glb .state/moto/public/assets/bikes/ 2>/dev/null
 echo "import * as mod from \"../../../../apps/moto-tips/lib/bikes/$N\"; import { registerRoot } from 'remotion'; import { view } from \"../../../../apps/moto-tips/lib/bikes/viewer\"; registerRoot(view(mod));" > $W/entry.tsx
+[ -e $W/bundle/public ] && cmd //c rmdir "$(cygpath -w "$(pwd)/$W/bundle/public")" 2>/dev/null; [ -d $W/bundle ] && [ ! -f $W/bundle/index.html ] && rm -rf $W/bundle # half made: Remotion won't overwrite it
 packing npx remotion bundle $W/entry.tsx --out-dir "$(pwd -W)/$W/bundle" --public-dir .state/moto/public0 --log error 2>&1 | grep -iE "error|failed" -A6 | head -20; [ -f $W/bundle/index.html ] || exit 1
 rm -rf $W/bundle/public; cmd //c mklink //J "$(cygpath -w "$(pwd)/$W/bundle/public")" "$(cygpath -w "$(pwd)/.state/moto/public")" > /dev/null
 rm -rf $W/f; python - "$V" "$X" > $W/p.json <<'P'

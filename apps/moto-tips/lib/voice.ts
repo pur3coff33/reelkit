@@ -11,7 +11,7 @@ const NARRATOR: Narrator = {
   provider: "gemini",
   voice: "voice_z4ymenhlj9m7", // "clear": the voice of the oil, belt and gasoline shorts
   model: "gemini-3.8-flash-tts",
-  style: "playful, cheeky short-form video narrator teasing a friend, natural Manila Tagalog, quick pace, short pauses, real amusement in the voice",
+  style: "playful, cheeky short-form video narrator teasing a friend, natural Manila Taglish with English words said the Filipino way, quick pace, short pauses, real amusement in the voice",
 };
 
 async function main() {

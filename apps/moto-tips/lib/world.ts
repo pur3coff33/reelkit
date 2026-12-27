@@ -15,15 +15,16 @@ import { brighten, Rooster } from "../../moto-gas/rooster";
 import { LOOP, makeRoad, makeStreet } from "../../moto-gas/street";
 import { clamp, gritTex, mix, mix3, Puffs, ramp, rnd, std, type V3, wave } from "../../moto-gas/util";
 import type { BikeModule, Model } from "./bikes/types";
+import { type Animal, type AnimalName, ANIMALS, makeAnimal } from "./animals";
 import { loadPlaces, makePlaces, type Place, type PlacePics } from "./places";
 
-export type Loaded = { town: DataTexture; studio: DataTexture; asphalt: Texture; asphaltN: Texture; denim: Texture; scooter: Object3D; rider: Object3D; helmet: Object3D; rooster: Object3D; moving: Object3D; still: Object3D; bikes: Record<string, Object3D | undefined>; places: PlacePics };
-export async function load(bikes: Record<string, BikeModule> = {}, places: Place[] = []): Promise<Loaded> {
+export type Loaded = { town: DataTexture; studio: DataTexture; asphalt: Texture; asphaltN: Texture; denim: Texture; scooter: Object3D; rider: Object3D; helmet: Object3D; rooster: Object3D; moving: Object3D; still: Object3D; bikes: Record<string, Object3D | undefined>; places: PlacePics; animals: Partial<Record<AnimalName, Object3D>> };
+export async function load(bikes: Record<string, BikeModule> = {}, places: Place[] = [], animals: AnimalName[] = []): Promise<Loaded> {
   const gltf = new GLTFLoader(), hdr = new HDRLoader(), tex = new TextureLoader(), f = (n: string) => staticFile(`assets/${n}`);
   const [town, studio, asphalt, asphaltN, denim, ...g] = await Promise.all([hdr.loadAsync(f("pretville_street.hdr")), hdr.loadAsync(f("photo_studio_01.hdr")), tex.loadAsync(f("asphalt_02_Diffuse.jpg")), tex.loadAsync(f("asphalt_02_nor_gl.jpg")), tex.loadAsync(f("denim_fabric_nor_gl.jpg")), ...["scooter", "rider", "helmet", "rooster", "engine_moving", "engine_static"].map((n) => gltf.loadAsync(f(`${n}.glb`)))] as const) as [DataTexture, DataTexture, Texture, Texture, Texture, ...{ scene: Object3D }[]];
   await loadNunito(); await document.fonts.load("900 40px 'Arial Black'");
   const [scooter, rider, helmet, rooster, moving, still] = g.map((x) => x.scene), own = Object.fromEntries(await Promise.all(Object.entries(bikes).map(async ([k, b]) => [k, b.file ? (await gltf.loadAsync(f(`bikes/${b.file}`))).scene : undefined] as const)));
-  return { town, studio, asphalt, asphaltN, denim, scooter, rider, helmet, rooster, moving, still, bikes: own, places: await loadPlaces(places) };
+  return { town, studio, asphalt, asphaltN, denim, scooter, rider, helmet, rooster, moving, still, bikes: own, places: await loadPlaces(places), animals: Object.fromEntries(await Promise.all(animals.map(async (n) => [n, (await gltf.loadAsync(f(`animals/${ANIMALS[n].file}`))).scene]))) };
 }
 
 // ---- wheels the scan can't turn ----
@@ -118,6 +119,8 @@ export function buildWorld(r: WebGLRenderer, A: Loaded, w: number, h: number, mo
   return {
     /** One of the film's bikes (`Film.bikes`), on the street or in the studio. On the street its wheels turn with the road by themselves. */
     motor(name: string, where: "street" | "studio" = "street", color?: number): Model { const mod = mods[name]; if (!mod) throw new Error(`the film has no bike "${name}"`); const m = mod.make(A.bikes[name]); if (color !== undefined) m.paint?.(color); return reg(m, where === "street"); },
+    /** One of the film's animals (`Film.animals`), on the street or in the studio. */
+    animal(name: AnimalName, where: "street" | "studio" = "street"): Animal { const m = A.animals[name]; if (!m) throw new Error(`the film has no animal "${name}"`); return (where === "street" ? F : S)(makeAnimal(name, m)); },
     /** Another of the same bike for a crowd (shares its shape); `tint` multiplies its colours. */
     another(m: Model, where: "street" | "studio" = "street", tint?: number): Model { const root = m.root.clone(true), at = (o: Object3D) => root.children[m.root.children.indexOf(o)] as Group; if (tint !== undefined) root.traverse((o) => { const x = o as Mesh; if (x.isMesh) { const k = (x.material as MeshStandardMaterial).clone(); k.color.multiply(new Color(tint)); x.material = k; } }); return reg({ ...m, root, front: at(m.front), rear: at(m.rear), parts: undefined, paint: undefined }, where === "street"); },
     /** One more person. `bare`: no helmet, hair and sunglasses instead. */
@@ -158,4 +161,4 @@ export type Shot = {
   bg?: [string, string]; /** street shots: metres a second */ speed?: (t: number, s: number) => number; /** how far the street smears with speed */ smear?: number; /** extra blur of the street, px */ soft?: number; /** moves the picture up by this share of the height, clear of the captions (studio 0.07, street 0) */ lift?: number;
   cam(t: number, s: number, k: number): Cam; draw(t: number, s: number, f: number, pos: number, v: number): void; /** a CSS colour or gradient over the picture, under the captions */ tint?: string | ((t: number, s: number) => string);
 };
-export type Film = { SECONDS: number; CUTS: Record<string, number>; CAPTIONS: { from: number; to: number; text: string }[]; /** studio shots set in a real place, by shot id (lib/places.ts); the shot's `bg` then only tints the light */ places?: Record<string, Place>; /** the street's light all through the film */ hour?: "hapon"; /** the real bikes it uses, by name: `import * as nmax from "../../lib/bikes/nmax"` */ bikes?: Record<string, BikeModule>; make(w: World): Record<string, Shot> };
+export type Film = { SECONDS: number; CUTS: Record<string, number>; CAPTIONS: { from: number; to: number; text: string }[]; /** studio shots set in a real place, by shot id (lib/places.ts); the shot's `bg` then only tints the light */ places?: Record<string, Place>; /** the street's light all through the film */ hour?: "hapon"; /** the real animals it uses (lib/animals.ts) */ animals?: AnimalName[]; /** the real bikes it uses, by name: `import * as nmax from "../../lib/bikes/nmax"` */ bikes?: Record<string, BikeModule>; make(w: World): Record<string, Shot> };

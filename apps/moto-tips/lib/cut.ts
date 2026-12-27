@@ -1,7 +1,7 @@
 // Cuts out/<film>/voice/full-raw.wav into the script's lines, polishes them lightly, and writes films/<film>/timing.gen.ts:
 // when each line plays, its captions, and `W`, when each caption phrase starts (the cues hang on it). The script is laid
 // over the speech recognizer's words (words.json) letter by letter, so misheard words don't matter.
-//   npx tsx apps/moto-tips/lib/cut.ts <film>
+//   npx tsx apps/moto-tips/lib/cut.ts <film>        APP=apps/moto-mini-documentaries for a film of another app
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import ff from "ffmpeg-static";
@@ -9,7 +9,7 @@ import { parseWav } from "../../../src/kit/music/sampler";
 import { floatWav, paceOf } from "../../../src/kit/voice/gemini";
 import { type Script, spoken } from "./script";
 
-const LEAD = 0.25;
+const LEAD = 0.25, APP = process.env.APP ?? "apps/moto-tips";
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
 const say = (n: number): string => (n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? ONES[n % 10] : "") : n < 1000 ? `${ONES[Math.floor(n / 100)]}hundred${n % 100 ? say(n % 100) : ""}` : `${say(Math.floor(n / 1000))}thousand${n % 1000 ? say(n % 1000) : ""}`);
 const flat = (s: string) => s.toLowerCase().replace(/(^|\s)['’]wag\b/g, " huwag").replace(/(\d)w\b/g, "$1doubleu").replace(/^\.(?=\d)/, "point").replace(/(\d),(\d{3})/g, "$1$2").replace(/\d+/g, (d) => say(Number(d))).replace(/[^a-z]/g, "");
@@ -26,7 +26,7 @@ function align(a: string, b: string) {
 }
 
 async function main() {
-  const id = process.argv[2], dir = `apps/moto-tips/out/${id}/voice`, { script } = (await import(`../films/${id}/script`)) as { script: Script };
+  const id = process.argv[2], dir = `${APP}/out/${id}/voice`, { script } = (await import(`../../../${APP}/films/${id}/script`)) as { script: Script };
   const w = parseWav(readFileSync(`${dir}/full-raw.wav`)), x = w.channels[0], R = w.rate, hop = R / 100, env = Float32Array.from({ length: Math.floor(x.length / hop) }, (_, k) => { let p = 0; for (let i = k * hop; i < (k + 1) * hop; i++) p = Math.max(p, Math.abs(x[i | 0])); return p; });
   const heard = (JSON.parse(readFileSync(`${dir}/words.json`, "utf8")).segments as { words: { w: string; s: number; e: number }[] }[]).flatMap((s) => s.words).map((h) => ({ ...h, f: flat(h.w.trim()) }));
   // Each heard letter's time, spread through its word.
@@ -49,7 +49,7 @@ async function main() {
     console.log(`${cur.toFixed(2).padStart(6)}–${(cur + dur).toFixed(2)} ${l.id.padEnd(8)} ${p.wps.toFixed(1)} w/s${p.flag ? " " + p.flag : ""} | ${ph.map((s, k) => `${st[k].toFixed(2)} ${s}`).join(" | ")}`); cur += dur + l.gap;
   });
   const S = Math.ceil(cur * 2) / 2;
-  writeFileSync(`apps/moto-tips/films/${id}/timing.gen.ts`, `// Written by lib/cut.ts from the narrator's take.\nexport const SECONDS = ${S};\nexport const VOICE = [\n${lines.join("\n")}\n] as const;\n/** When each caption phrase of a line starts. */\nexport const W = {\n${W.join("\n")}\n} as const;\nexport const CAPTIONS: { from: number; to: number; text: string }[] = [\n${caps.join("\n")}\n];\n`);
+  writeFileSync(`${APP}/films/${id}/timing.gen.ts`, `// Written by lib/cut.ts from the narrator's take.\nexport const SECONDS = ${S};\nexport const VOICE = [\n${lines.join("\n")}\n] as const;\n/** When each caption phrase of a line starts. */\nexport const W = {\n${W.join("\n")}\n} as const;\nexport const CAPTIONS: { from: number; to: number; text: string }[] = [\n${caps.join("\n")}\n];\n`);
   console.log("seconds", S);
 }
 main().catch((e) => { console.error(e); process.exit(1); });

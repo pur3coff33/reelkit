@@ -1,0 +1,28 @@
+// "Apat na pangalan": the Honda RS150, Supra GTR150, Winner X and Winner R in the Philippines, 2015 to 2026, a mini documentary. Taglish: numbers and
+// parts in English. One thread: four names that look like one bike renamed, but one of the four is another bike. Asked in `twist`, a clue in `teka` and
+// `gulong`, answered from `una` on, turned round in `baliktad`, then into a joke about our own names.
+import type { Script } from "../../../moto-tips/lib/script";
+
+export const script: Script = [
+  { id: "hook", gap: 0.35, say: "R S one fifty. | Supra G T R. | Winner X. | Winner R.", cap: "*RS150.*|*Supra GTR.*|*Winner X.*|*Winner R.*" },
+  { id: "twist", gap: 0.45, say: "Apat na pangalan ng Honda one fifty | dito sa Pilipinas. | Mukhang iisang motor lang | na palit nang palit ng pangalan. | Pero 'yung isa sa kanila, | ibang motor talaga.", cap: "*Apat na pangalan* ng Honda 150|dito sa Pilipinas.|Mukhang *iisang motor* lang|na palit nang palit ng pangalan.|Pero 'yung *isa* sa kanila,|*ibang motor* talaga." },
+  { id: "hula", gap: 0.5, say: "Hulaan mo kung alin.", cap: "*Hulaan* mo kung alin." },
+  { id: "y15", gap: 0.35, say: "Twenty fifteen: | nilabas dito ang R S one fifty. | Liquid-cooled, | six-speed, | dalawa ang camshaft. | Kalaunan, nadagdagan ng isa pang R: | R S one fifty R.", cap: "*2015:*|nilabas dito ang *RS150.*|*Liquid-cooled,*|*6-speed,*|*dalawa* ang camshaft.|Kalaunan, nadagdagan ng isa pang *R:*|*RS150R.*" },
+  { id: "y16", gap: 0.45, say: "Twenty sixteen: | may bagong underbone ang Honda | sa mga kapitbahay natin. | Sa Vietnam, Winner one fifty. | Sa Indonesia, Supra G T R. | Sa Malaysia, | R S one fifty R.", cap: "*2016:*|may bagong *underbone* ang Honda|sa mga kapitbahay natin.|Sa Vietnam, *Winner 150.*|Sa Indonesia, *Supra GTR.*|Sa Malaysia,|*RS150R.*" },
+  { id: "teka", gap: 0.5, say: "Teka. | R S one fifty R? | Meron din tayo n'yan, 'di ba? | Tandaan mo 'yan.", cap: "*Teka.*|*RS150R?*|Meron din tayo n'yan, 'di ba?|*Tandaan* mo 'yan." },
+  { id: "y19", gap: 0.5, say: "Twenty nineteen: | dumating na rin sa atin ang Supra G T R. | Supra, parang Toyota. | G T R, parang Nissan. | Pero Honda siya. | At underbone.", cap: "*2019:*|dumating na rin sa atin ang *Supra GTR.*|*Supra,* parang Toyota.|*GTR,* parang Nissan.|Pero *Honda* siya.|At *underbone.*" },
+  { id: "gulong", gap: 0.45, say: "Unang clue: | 'yung gulong sa likod. | Sa R S one fifty R natin, eighty millimeters ang lapad. | Sa Supra G T R, one twenty.", cap: "Unang *clue:*|'yung *gulong* sa likod.|Sa RS150R natin, *80 mm* ang lapad.|Sa Supra GTR, *120.*" },
+  { id: "huli", gap: 0.45, say: "Pero pagdating niya dito, | may Winner X na sa Vietnam. | Tayo? | More than four years pang naghintay.", cap: "Pero pagdating niya dito,|may *Winner X* na sa Vietnam.|Tayo?|*More than 4 years* pang naghintay." },
+  { id: "y24", gap: 0.35, say: "Twenty twenty-four: | Winner X na rin sa atin. | May smart key, | may variant na may A B S, | at may slipper clutch.", cap: "*2024:*|*Winner X* na rin sa atin.|May *smart key,*|may variant na may *ABS,*|at may *slipper clutch.*" },
+  { id: "slip", gap: 0.45, say: "Kapag bigla kang nag-downshift, | 'yung clutch ang dudulas, | hindi 'yung gulong.", cap: "Kapag bigla kang nag-*downshift,*|'yung *clutch* ang dudulas,|*hindi* 'yung gulong." },
+  { id: "champ", gap: 0.45, say: "Twenty twenty-five: | champion ang rider niya | sa Regional Underbone Grand Prix. | Winner nga.", cap: "*2025:*|*champion* ang rider niya|sa Regional Underbone Grand Prix.|*Winner* nga." },
+  { id: "y26", gap: 0.55, say: "At nitong December, twenty twenty-six: | Winner R. | Fairing na inspired ng Fireblade, | mas maliwanag na headlight, | at wavy na disc brake.", cap: "At nitong December *2026:*|*Winner R.*|Fairing na inspired ng *Fireblade,*|mas maliwanag na *headlight,*|at *wavy* na disc brake." },
+  { id: "sino", gap: 0.7, say: "So, alin sa apat | ang ibang motor?", cap: "So, alin sa *apat*|ang *ibang motor?*" },
+  { id: "una", gap: 0.4, say: "'Yung una. | Ang R S one fifty natin, | Sonic one fifty R ang pangalan sa Indonesia.", cap: "'Yung *una.*|Ang *RS150* natin,|*Sonic 150R* ang pangalan sa Indonesia." },
+  { id: "file", gap: 0.55, say: "Sa lumang website ng Honda Philippines, | tingnan mo ang filename ng picture niya: | Honda, Sonic, one fifty R. | Huli.", cap: "Sa *lumang website* ng Honda Philippines,|tingnan mo ang *filename* ng picture niya:|honda-*sonic*-150r.|*Huli.*" },
+  { id: "pareho", gap: 0.45, say: "Kaya 'yung R S one fifty R natin | at R S one fifty R ng Malaysia: | parehong pangalan, | magkaibang motor.", cap: "Kaya 'yung RS150R *natin*|at RS150R ng *Malaysia:*|*parehong* pangalan,|*magkaibang* motor." },
+  { id: "iba", gap: 0.5, say: "'Yung Supra G T R natin | at Winner ng Vietnam: | magkaibang pangalan, | parehong motor.", cap: "'Yung Supra GTR *natin*|at Winner ng *Vietnam:*|*magkaibang* pangalan,|*parehong* motor." },
+  { id: "loob", gap: 0.5, say: "Pero buksan mo ang makina: | magkakapatid pala silang apat. | Pare-parehong one forty-nine cc, | double overhead cam, | six-speed.", cap: "Pero buksan mo ang *makina:*|*magkakapatid* pala silang apat.|Pare-parehong *149 cc,*|*double overhead cam,*|*6-speed.*" },
+  { id: "joke", gap: 0.75, say: "Normal lang 'yan sa Pinoy. | Sa birth certificate, Juan Miguel. | Sa kanto, Boyet. | At kapag galit si Nanay, | buong pangalan. | May kasamang tsinelas.", cap: "Normal lang 'yan sa *Pinoy.*|Sa birth certificate, *Juan Miguel.*|Sa kanto, *Boyet.*|At kapag galit si *Nanay,*|*buong pangalan.*|May kasamang *tsinelas.*" },
+  { id: "tanong", gap: 1.1, say: "Eh ikaw, | ano'ng pangalan | ng motor mo?", cap: "Eh ikaw,|ano'ng *pangalan*|ng motor mo?" },
+];

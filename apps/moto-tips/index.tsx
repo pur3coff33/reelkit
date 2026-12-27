@@ -1,42 +1,13 @@
 // Remotion entry for the motorcycle shorts together. The scripts (look, contact, make) bundle one film at a time instead:
 // films/<id>/scene.ts through lib/register.tsx, see bundle.sh.
 import { registerRoot } from "remotion";
-import { film as abs } from "./films/abs/scene";
-import { film as angkas } from "./films/angkas/scene";
-import { film as bago } from "./films/bago/scene";
-import { film as baterya } from "./films/baterya/scene";
-import { film as bulag } from "./films/bulag/scene";
-import { film as dalawa } from "./films/dalawa/scene";
 import { film as diesel } from "./films/diesel/scene";
-import { film as edsa } from "./films/edsa/scene";
-import { film as gulong } from "./films/gulong/scene";
-import { film as hilig } from "./films/hilig/scene";
-import { film as ilaw } from "./films/ilaw/scene";
-import { film as inom } from "./films/inom/scene";
-import { film as kandado } from "./films/kandado/scene";
 import { film as kargado } from "./films/kargado/scene";
-import { film as kuryente } from "./films/kuryente/scene";
-import { film as lolo } from "./films/lolo/scene";
 import { film as oil } from "./films/oil/scene";
-import { film as otsenta } from "./films/otsenta/scene";
 import { film as painit } from "./films/painit/scene";
 import { film as pako } from "./films/pako/scene";
-import { film as putok } from "./films/putok/scene";
-import { film as rehistro } from "./films/rehistro/scene";
-import { film as reserba } from "./films/reserba/scene";
 import { film as rotonda } from "./films/rotonda/scene";
-import { film as sagip } from "./films/sagip/scene";
-import { film as segunda } from "./films/segunda/scene";
-import { film as selpon } from "./films/selpon/scene";
-import { film as singit } from "./films/singit/scene";
 import { film as tambutso } from "./films/tambutso/scene";
-import { film as tayo } from "./films/tayo/scene";
-import { film as titig } from "./films/titig/scene";
-import { film as tokwa } from "./films/tokwa/scene";
-import { film as topbox } from "./films/topbox/scene";
-import { film as torque } from "./films/torque/scene";
-import { film as tulak } from "./films/tulak/scene";
-import { film as tunog } from "./films/tunog/scene";
 import { views } from "./lib/register";
 
-registerRoot(() => <>{Object.entries({ oil, diesel, kargado, tambutso, painit, rotonda, angkas, baterya, gulong, ilaw, inom, rehistro, segunda, selpon, singit, topbox, tulak, pako, titig, abs, reserba, bulag, tokwa, otsenta, sagip, putok, hilig, tayo, kandado, tunog, bago, edsa, kuryente, torque, dalawa, lolo }).map(([id, film]) => views(id, film))}</>);
+registerRoot(() => <>{Object.entries({ oil, diesel, kargado, tambutso, painit, rotonda, pako }).map(([id, film]) => views(id, film))}</>);
